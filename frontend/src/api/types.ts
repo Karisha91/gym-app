@@ -29,5 +29,21 @@ export type Workout = {
 export type ApiError = {
   status: number
   error: string
-  fieldErrors: Record<string, string>
+  fieldErrors?: Record<string, string> | null
+}
+
+export type Goal = 'STRENGTH' | 'MUSCLE' | 'FAT_LOSS'
+
+export type ExperienceLevel = 'BEGINNER'
+
+export type SelectableEquipment = 'BARBELL' | 'DUMBBELL' | 'MACHINE' | 'CABLE'
+
+export type SessionMinutes = 30 | 45 | 60 | 75 | 90
+
+export type Profile = {
+  goal: Goal
+  experienceLevel: ExperienceLevel
+  daysPerWeek: number
+  sessionMinutes: SessionMinutes
+  equipment: SelectableEquipment[]
 }
