@@ -1,13 +1,14 @@
 import { useMutation } from '@tanstack/react-query'
 import { generateWorkout } from './api/client'
 import { ExerciseCard } from './components/ExerciseCard'
+import { SkippedSlotCard } from './components/SkippedSlotCard'
 
 function App() {
   const generate = useMutation({ mutationFn: generateWorkout })
 
-  const exercises = (generate.data?.slots ?? []).flatMap((slot) =>
-    slot.exercise ? [{ slot, exercise: slot.exercise }] : [],
-  )
+  const slots = generate.data?.slots ?? []
+  const filledCount = slots.filter((slot) => slot.exercise).length
+  const exerciseLabel = filledCount === 1 ? 'exercise' : 'exercises'
 
   return (
     <main className="mx-auto min-h-dvh max-w-md px-4 pb-32 pt-10">
@@ -16,7 +17,7 @@ function App() {
         <h1 className="mt-1 text-3xl font-bold tracking-tight">Full-body workout</h1>
         <p className="mt-2 text-muted">
           {generate.data
-            ? `${exercises.length} exercises`
+            ? `${filledCount} ${exerciseLabel}`
             : 'Built from your profile'}
         </p>
       </header>
@@ -28,20 +29,32 @@ function App() {
       )}
 
       <div className="flex flex-col gap-4">
-        {exercises.map(({ slot, exercise }, index) => (
-          <ExerciseCard
-            key={slot.id}
-            position={index + 1}
-            name={exercise.name}
-            muscleGroup={exercise.muscleGroup}
-            equipment={exercise.equipment}
-            sets={slot.sets}
-            minReps={slot.minReps}
-            maxReps={slot.maxReps}
-            targetWeightKg={slot.targetWeightKg}
-            why={slot.why}
-          />
-        ))}
+        {slots.map((slot, index) => {
+          if (!slot.exercise) {
+            return (
+              <SkippedSlotCard
+                key={slot.id}
+                position={index + 1}
+                pattern={slot.pattern}
+              />
+            )
+          }
+
+          return (
+            <ExerciseCard
+              key={slot.id}
+              position={index + 1}
+              name={slot.exercise.name}
+              muscleGroup={slot.exercise.muscleGroup}
+              equipment={slot.exercise.equipment}
+              sets={slot.sets}
+              minReps={slot.minReps}
+              maxReps={slot.maxReps}
+              targetWeightKg={slot.targetWeightKg}
+              why={slot.why}
+            />
+          )
+        })}
       </div>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 px-4 pb-6 pt-4 backdrop-blur">
