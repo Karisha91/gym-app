@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { SetRow } from './SetRow'
+
 type ExerciseCardProps = {
   position: number
   name: string
@@ -8,6 +11,12 @@ type ExerciseCardProps = {
   maxReps: number
   targetWeightKg: number | null
   why: string | null
+}
+
+type SetDraft = {
+  weightKg: number
+  reps: number
+  done: boolean
 }
 
 function formatLabel(value: string) {
@@ -29,6 +38,30 @@ export function ExerciseCard({
   targetWeightKg,
   why,
 }: ExerciseCardProps) {
+  const showWeight = equipment !== 'BODYWEIGHT'
+
+  const [setDrafts, setSetDrafts] = useState<SetDraft[]>(() =>
+    Array.from({ length: sets }, () => ({
+      weightKg: targetWeightKg ?? 0,
+      reps: maxReps,
+      done: false,
+    })),
+  )
+
+  function updateSet(index: number, changes: Partial<SetDraft>) {
+    setSetDrafts((current) =>
+      current.map((set, i) => (i === index ? { ...set, ...changes } : set)),
+    )
+  }
+
+  function changeWeight(index: number, next: number) {
+    setSetDrafts((current) =>
+      current.map((set, i) =>
+        i === index || (i > index && !set.done) ? { ...set, weightKg: next } : set,
+      ),
+    )
+  }
+
   return (
     <article className="rounded-3xl border border-border bg-surface p-5 shadow-lg shadow-black/30">
       <header className="flex items-center gap-3">
@@ -78,6 +111,22 @@ export function ExerciseCard({
           {why}
         </p>
       )}
+
+      <div className="mt-5 flex flex-col gap-2">
+        {setDrafts.map((set, index) => (
+          <SetRow
+            key={index}
+            setNumber={index + 1}
+            weightKg={set.weightKg}
+            reps={set.reps}
+            done={set.done}
+            showWeight={showWeight}
+            onWeightChange={(next) => changeWeight(index, next)}
+            onRepsChange={(next) => updateSet(index, { reps: next })}
+            onToggleDone={() => updateSet(index, { done: !set.done })}
+          />
+        ))}
+      </div>
     </article>
   )
 }
