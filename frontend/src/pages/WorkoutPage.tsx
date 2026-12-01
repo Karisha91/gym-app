@@ -6,7 +6,8 @@ import { SkippedSlotCard } from '../components/SkippedSlotCard'
 export function WorkoutPage() {
   const generate = useMutation({ mutationFn: generateWorkout })
 
-  const slots = generate.data?.slots ?? []
+  const workout = generate.data
+  const slots = workout?.slots ?? []
   const filledCount = slots.filter((slot) => slot.exercise).length
   const exerciseLabel = filledCount === 1 ? 'exercise' : 'exercises'
 
@@ -16,46 +17,48 @@ export function WorkoutPage() {
         <p className="text-sm font-medium uppercase tracking-widest text-accent">Today</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">Full-body workout</h1>
         <p className="mt-2 text-muted">
-          {generate.data
-            ? `${filledCount} ${exerciseLabel}`
-            : 'Built from your profile'}
+          {workout ? `${filledCount} ${exerciseLabel}` : 'Built from your profile'}
         </p>
       </header>
 
-      {!generate.data && !generate.isPending && (
+      {!workout && !generate.isPending && (
         <div className="rounded-3xl border border-dashed border-border p-8 text-center text-muted">
           No workout yet. Tap the button below to generate one.
         </div>
       )}
 
-      <div className="flex flex-col gap-4">
-        {slots.map((slot, index) => {
-          if (!slot.exercise) {
+      {workout && (
+        <div className="flex flex-col gap-4">
+          {workout.slots.map((slot, index) => {
+            if (!slot.exercise) {
+              return (
+                <SkippedSlotCard
+                  key={slot.id}
+                  position={index + 1}
+                  pattern={slot.pattern}
+                />
+              )
+            }
+
             return (
-              <SkippedSlotCard
+              <ExerciseCard
                 key={slot.id}
+                workoutId={workout.id}
+                slotId={slot.id}
                 position={index + 1}
-                pattern={slot.pattern}
+                name={slot.exercise.name}
+                muscleGroup={slot.exercise.muscleGroup}
+                equipment={slot.exercise.equipment}
+                sets={slot.sets}
+                minReps={slot.minReps}
+                maxReps={slot.maxReps}
+                targetWeightKg={slot.targetWeightKg}
+                why={slot.why}
               />
             )
-          }
-
-          return (
-            <ExerciseCard
-              key={slot.id}
-              position={index + 1}
-              name={slot.exercise.name}
-              muscleGroup={slot.exercise.muscleGroup}
-              equipment={slot.exercise.equipment}
-              sets={slot.sets}
-              minReps={slot.minReps}
-              maxReps={slot.maxReps}
-              targetWeightKg={slot.targetWeightKg}
-              why={slot.why}
-            />
-          )
-        })}
-      </div>
+          })}
+        </div>
+      )}
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 px-4 pb-6 pt-4 backdrop-blur">
         {generate.error && (

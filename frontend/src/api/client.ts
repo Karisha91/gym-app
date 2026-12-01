@@ -65,3 +65,18 @@ export async function updateProfile(profile: Profile): Promise<Profile> {
 
   return (await response.json()) as Profile
 }
+export async function logSets(
+  workoutId: number,
+  slotId: number,
+  sets: { weightKg: number; reps: number }[],
+): Promise<void> {
+  const response = await fetch(`/api/workouts/${workoutId}/slots/${slotId}/sets`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sets }),
+  })
+
+  if (!response.ok) {
+    await throwApiError(response)
+  }
+}

@@ -1,7 +1,11 @@
 import { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import { logSets } from '../api/client'
 import { SetRow } from './SetRow'
 
 type ExerciseCardProps = {
+  workoutId: number
+  slotId: number
   position: number
   name: string
   muscleGroup: string
@@ -19,6 +23,11 @@ type SetDraft = {
   done: boolean
 }
 
+type LoggedSet = {
+  weightKg: number
+  reps: number
+}
+
 function formatLabel(value: string) {
   return value.charAt(0) + value.slice(1).toLowerCase()
 }
@@ -28,6 +37,8 @@ function formatReps(min: number, max: number) {
 }
 
 export function ExerciseCard({
+  workoutId,
+  slotId,
   position,
   name,
   muscleGroup,
@@ -48,18 +59,39 @@ export function ExerciseCard({
     })),
   )
 
+  const save = useMutation({
+    mutationFn: (doneSets: LoggedSet[]) => logSets(workoutId, slotId, doneSets),
+  })
+
   function updateSet(index: number, changes: Partial<SetDraft>) {
     setSetDrafts((current) =>
       current.map((set, i) => (i === index ? { ...set, ...changes } : set)),
     )
   }
 
+ 
   function changeWeight(index: number, next: number) {
     setSetDrafts((current) =>
       current.map((set, i) =>
         i === index || (i > index && !set.done) ? { ...set, weightKg: next } : set,
       ),
     )
+  }
+
+  function toggleDone(index: number) {
+    const next = setDrafts.map((set, i) =>
+      i === index ? { ...set, done: !set.done } : set,
+    )
+    setSetDrafts(next)
+
+    const doneSets = next
+      .filter((set) => set.done)
+      .map(({ weightKg, reps }) => ({ weightKg, reps }))
+
+   
+    if (doneSets.length > 0) {
+      save.mutate(doneSets)
+    }
   }
 
   return (
@@ -123,9 +155,14 @@ export function ExerciseCard({
             showWeight={showWeight}
             onWeightChange={(next) => changeWeight(index, next)}
             onRepsChange={(next) => updateSet(index, { reps: next })}
-            onToggleDone={() => updateSet(index, { done: !set.done })}
+            onToggleDone={() => toggleDone(index)}
           />
         ))}
+      </div>
+
+      <div aria-live="polite" className="mt-3 min-h-5 text-center text-xs">
+        {save.isPending && <p className="text-muted">Saving…</p>}
+        {save.error && <p className="text-danger">{save.error.message}</p>}
       </div>
     </article>
   )
