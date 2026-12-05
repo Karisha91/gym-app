@@ -5,9 +5,18 @@ type StepperProps = {
   min: number
   label: string
   unit?: string
+  disabled?: boolean
 }
 
-export function Stepper({ value, onChange, step, min, label, unit }: StepperProps) {
+export function Stepper({
+  value,
+  onChange,
+  step,
+  min,
+  label,
+  unit,
+  disabled = false,
+}: StepperProps) {
   const canDecrement = value > min
 
   const handleDecrement = () => {
@@ -21,7 +30,7 @@ export function Stepper({ value, onChange, step, min, label, unit }: StepperProp
         <button
           type="button"
           onClick={handleDecrement}
-          disabled={!canDecrement}
+          disabled={disabled || !canDecrement}
           aria-label={`Decrease ${label}`}
           className="flex size-10 items-center justify-center rounded-xl border border-border bg-surface text-lg font-bold text-text transition active:scale-95 disabled:opacity-40"
         >
@@ -37,8 +46,9 @@ export function Stepper({ value, onChange, step, min, label, unit }: StepperProp
         <button
           type="button"
           onClick={() => onChange(value + step)}
+          disabled={disabled}
           aria-label={`Increase ${label}`}
-          className="flex size-10 items-center justify-center rounded-xl border border-border bg-surface text-lg font-bold text-text transition active:scale-95"
+          className="flex size-10 items-center justify-center rounded-xl border border-border bg-surface text-lg font-bold text-text transition active:scale-95 disabled:opacity-40"
         >
           +
         </button>

@@ -27,7 +27,7 @@ export function SetRow({
         done ? 'border-accent/40 bg-accent/5' : 'border-border bg-bg'
       }`}
     >
-      {/* Top row: Set label + checkmark */}
+
       <div className="mb-3 flex items-center justify-between px-1">
         <p className="text-sm font-medium text-muted">Set {setNumber}</p>
         <button
@@ -45,12 +45,8 @@ export function SetRow({
         </button>
       </div>
 
-      {/* Bottom row: Steppers */}
-      <div
-        className={`grid gap-1 ${showWeight ? 'grid-cols-2' : 'grid-cols-1'} ${
-          done ? 'opacity-50' : ''
-        }`}
-      >
+
+      <div className={`grid gap-1 ${showWeight ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {showWeight && (
           <Stepper
             value={weightKg}
@@ -59,6 +55,7 @@ export function SetRow({
             min={0}
             label="Weight"
             unit="kg"
+            disabled={done}
           />
         )}
         <Stepper
@@ -67,6 +64,7 @@ export function SetRow({
           step={1}
           min={1}
           label="Reps"
+          disabled={done}
         />
       </div>
     </div>
