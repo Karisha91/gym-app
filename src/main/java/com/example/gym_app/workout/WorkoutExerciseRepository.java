@@ -15,4 +15,6 @@ public interface WorkoutExerciseRepository extends JpaRepository<WorkoutExercise
     );
 
     List<WorkoutExercise> findByWorkoutId(Long workoutId);
+
+    List<WorkoutExercise> findByWorkoutIdOrderByPositionAsc(Long workoutId);
 }

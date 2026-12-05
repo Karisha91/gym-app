@@ -54,6 +54,25 @@ public class WorkoutService {
 
         return saveWorkout(profile, plannedSlots);
     }
+    @Transactional(readOnly = true)
+    public WorkoutResponse getLatest() {
+        Workout workout = workoutRepository
+                .findFirstByUserIdOrderByCreatedAtDescIdDesc(currentUser.id())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No workout yet"));
+
+        List<WorkoutExercise> rows =
+                workoutExerciseRepository.findByWorkoutIdOrderByPositionAsc(workout.getId());
+
+        Map<Long, List<LoggedSetResponse>> loggedSetsBySlotId = setLogRepository
+                .findAllForWorkout(workout.getId())
+                .stream()
+                .collect(Collectors.groupingBy(
+                        log -> log.getWorkoutExercise().getId(),
+                        Collectors.mapping(LoggedSetResponse::from, Collectors.toList())
+                ));
+
+        return WorkoutResponse.from(workout, rows, loggedSetsBySlotId);
+    }
 
     private WorkoutResponse saveWorkout(Profile profile, List<PlannedSlot> plannedSlots) {
         Workout workout = new Workout(
@@ -112,7 +131,7 @@ public class WorkoutService {
 
         List<WorkoutExercise> savedRows = workoutExerciseRepository.saveAll(workoutExercises);
 
-        return WorkoutResponse.from(savedWorkout, savedRows);
+        return WorkoutResponse.from(savedWorkout, savedRows, Map.of());
     }
 
     private List<LoggedSet> lastSession(Long userId, Long exerciseId) {

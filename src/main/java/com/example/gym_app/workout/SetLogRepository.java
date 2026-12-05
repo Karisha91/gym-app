@@ -22,4 +22,13 @@ public interface SetLogRepository extends JpaRepository<SetLog, Long> {
                      s.setNumber asc
             """)
     List<SetLog> findHistory(@Param("userId") Long userId, @Param("exerciseId") Long exerciseId);
+
+
+    @Query("""
+        SELECT s FROM SetLog s
+        JOIN FETCH s.workoutExercise we
+        WHERE we.workout.id = :workoutId
+        ORDER BY we.id, s.setNumber
+        """)
+    List<SetLog> findAllForWorkout(@Param("workoutId") Long workoutId);
 }

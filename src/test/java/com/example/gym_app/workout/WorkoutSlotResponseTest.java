@@ -6,6 +6,8 @@ import com.example.gym_app.exercise.MovementPattern;
 import com.example.gym_app.profile.Goal;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class WorkoutSlotResponseTest {
@@ -24,7 +26,8 @@ class WorkoutSlotResponseTest {
                 workout, 1, MovementPattern.SQUAT, exercise, 3, 8, 12, 20.0, "Goblet Squat is a good fit."
         );
 
-        WorkoutSlotResponse response = WorkoutSlotResponse.from(row);
+
+        WorkoutSlotResponse response = WorkoutSlotResponse.from(row, List.of());
 
         assertFalse(response.skipped());
         assertEquals(MovementPattern.SQUAT, response.pattern());
@@ -45,7 +48,8 @@ class WorkoutSlotResponseTest {
                 workout, 2, MovementPattern.PULL, null, 3, 8, 12, null, null
         );
 
-        WorkoutSlotResponse response = WorkoutSlotResponse.from(row);
+
+        WorkoutSlotResponse response = WorkoutSlotResponse.from(row, List.of());
 
         assertTrue(response.skipped());
         assertEquals(MovementPattern.PULL, response.pattern());
