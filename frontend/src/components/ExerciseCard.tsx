@@ -15,6 +15,7 @@ type ExerciseCardProps = {
   maxReps: number
   targetWeightKg: number | null
   why: string | null
+  onSetCompleted: () => void
 }
 
 type SetDraft = {
@@ -48,6 +49,7 @@ export function ExerciseCard({
   maxReps,
   targetWeightKg,
   why,
+  onSetCompleted,
 }: ExerciseCardProps) {
   const showWeight = equipment !== 'BODYWEIGHT'
 
@@ -69,7 +71,6 @@ export function ExerciseCard({
     )
   }
 
- 
   function changeWeight(index: number, next: number) {
     setSetDrafts((current) =>
       current.map((set, i) =>
@@ -79,6 +80,9 @@ export function ExerciseCard({
   }
 
   function toggleDone(index: number) {
+
+    const completing = !setDrafts[index].done
+
     const next = setDrafts.map((set, i) =>
       i === index ? { ...set, done: !set.done } : set,
     )
@@ -88,9 +92,12 @@ export function ExerciseCard({
       .filter((set) => set.done)
       .map(({ weightKg, reps }) => ({ weightKg, reps }))
 
-   
     if (doneSets.length > 0) {
       save.mutate(doneSets)
+    }
+    
+    if (completing) {
+      onSetCompleted()
     }
   }
 
