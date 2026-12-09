@@ -1,5 +1,4 @@
-import type { ApiError, Profile, Workout } from './types'
-
+import type { ApiError, LoggedSet, Profile, Workout } from './types'
 
 export class ApiRequestError extends Error {
   status: number
@@ -19,7 +18,7 @@ async function throwApiError(response: Response): Promise<never> {
   try {
     body = (await response.json()) as ApiError
   } catch {
-    // body wasn't JSON, keep it null
+    
   }
 
   throw new ApiRequestError(
@@ -37,6 +36,37 @@ export async function generateWorkout(): Promise<Workout> {
   }
 
   return (await response.json()) as Workout
+}
+
+
+export async function getLatestWorkout(): Promise<Workout | null> {
+  const response = await fetch('/api/workouts/latest')
+
+  if (response.status === 404) {
+    return null
+  }
+  if (!response.ok) {
+    await throwApiError(response)
+  }
+
+  return (await response.json()) as Workout
+}
+
+
+export async function logSets(
+  workoutId: number,
+  slotId: number,
+  sets: LoggedSet[],
+): Promise<void> {
+  const response = await fetch(`/api/workouts/${workoutId}/slots/${slotId}/sets`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sets }),
+  })
+
+  if (!response.ok) {
+    await throwApiError(response)
+  }
 }
 
 export async function getProfile(): Promise<Profile | null> {
@@ -64,19 +94,4 @@ export async function updateProfile(profile: Profile): Promise<Profile> {
   }
 
   return (await response.json()) as Profile
-}
-export async function logSets(
-  workoutId: number,
-  slotId: number,
-  sets: { weightKg: number; reps: number }[],
-): Promise<void> {
-  const response = await fetch(`/api/workouts/${workoutId}/slots/${slotId}/sets`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sets }),
-  })
-
-  if (!response.ok) {
-    await throwApiError(response)
-  }
 }

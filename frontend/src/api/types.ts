@@ -8,6 +8,12 @@ export type Exercise = {
   instructions: string
 }
 
+// One set the user has logged. Same shape the backend stores and returns.
+export type LoggedSet = {
+  weightKg: number
+  reps: number
+}
+
 export type WorkoutSlot = {
   id: number
   pattern: string
@@ -18,6 +24,7 @@ export type WorkoutSlot = {
   maxReps: number
   targetWeightKg: number | null
   why: string | null
+  loggedSets: LoggedSet[]
 }
 
 export type Workout = {
@@ -33,6 +40,7 @@ export type ApiError = {
 }
 
 export type Goal = 'STRENGTH' | 'MUSCLE' | 'FAT_LOSS'
+
 
 export type ExperienceLevel = 'BEGINNER'
 
