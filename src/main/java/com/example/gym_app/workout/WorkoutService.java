@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,15 @@ public class WorkoutService {
 
     @Transactional
     public WorkoutResponse generate() {
+
+        Workout latest = workoutRepository
+                .findFirstByUserIdOrderByCreatedAtDescIdDesc(currentUser.id())
+                .orElse(null);
+
+        if (latest != null && WorkoutRules.canReuse(latest.getCreatedAt(), Instant.now())) {
+            return toResponse(latest);
+        }
+
         Profile profile = profileRepository.findByUserId(currentUser.id())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No profile yet"));
 
@@ -54,12 +64,18 @@ public class WorkoutService {
 
         return saveWorkout(profile, plannedSlots);
     }
+
     @Transactional(readOnly = true)
     public WorkoutResponse getLatest() {
         Workout workout = workoutRepository
                 .findFirstByUserIdOrderByCreatedAtDescIdDesc(currentUser.id())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No workout yet"));
 
+        return toResponse(workout);
+    }
+
+
+    private WorkoutResponse toResponse(Workout workout) {
         List<WorkoutExercise> rows =
                 workoutExerciseRepository.findByWorkoutIdOrderByPositionAsc(workout.getId());
 
