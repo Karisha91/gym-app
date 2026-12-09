@@ -5,6 +5,8 @@ import com.example.gym_app.exercise.MovementPattern;
 import com.example.gym_app.profile.Goal;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -496,5 +498,28 @@ class WorkoutRulesTest {
 
 
         assertEquals("Barbell Squat", workout.get(0).exercise().get().getName());
+    }
+
+    @Test
+    void canReuse_justCreated_isTrue() {
+        Instant createdAt = Instant.parse("2026-12-09T10:00:00Z");
+
+        assertTrue(WorkoutRules.canReuse(createdAt, createdAt));
+    }
+
+    @Test
+    void canReuse_fiveHoursFiftyNineMinutesOld_isTrue() {
+        Instant createdAt = Instant.parse("2026-12-09T10:00:00Z");
+        Instant now = createdAt.plus(Duration.ofHours(5).plusMinutes(59));
+
+        assertTrue(WorkoutRules.canReuse(createdAt, now));
+    }
+
+    @Test
+    void canReuse_exactlySixHoursOld_isFalse() {
+        Instant createdAt = Instant.parse("2026-12-09T10:00:00Z");
+        Instant now = createdAt.plus(WorkoutRules.REUSE_WINDOW);
+
+        assertFalse(WorkoutRules.canReuse(createdAt, now));
     }
 }

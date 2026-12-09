@@ -5,6 +5,8 @@ import com.example.gym_app.exercise.Exercise;
 import com.example.gym_app.exercise.MovementPattern;
 import com.example.gym_app.profile.Goal;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 
 public class WorkoutRules {
@@ -35,6 +37,12 @@ public class WorkoutRules {
     );
 
     private static final SetScheme FILLER_SCHEME = new SetScheme(2, 12, 15);
+
+    public static final Duration REUSE_WINDOW = Duration.ofHours(6);
+
+    public static boolean canReuse(Instant createdAt, Instant now) {
+        return now.isBefore(createdAt.plus(REUSE_WINDOW));
+    }
 
     public static SetScheme schemeFor(Goal goal, SlotSpec slot) {
         if (slot.compoundRule() == CompoundRule.COMPOUND_ONLY) {
