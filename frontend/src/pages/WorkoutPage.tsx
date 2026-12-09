@@ -1,10 +1,12 @@
-import { useMutation } from '@tanstack/react-query'
-import { generateWorkout } from '../api/client'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { generateWorkout, getLatestWorkout } from '../api/client'
 import { ExerciseCard } from '../components/ExerciseCard'
 import { SkippedSlotCard } from '../components/SkippedSlotCard'
 import { useRestTimer } from '../hooks/useRestTimer'
 
 const REST_SECONDS = 90
+
+const LATEST_WORKOUT_KEY = ['workout', 'latest']
 
 function formatTime(totalSeconds: number) {
   const minutes = Math.floor(totalSeconds / 60)
@@ -12,11 +14,27 @@ function formatTime(totalSeconds: number) {
   return `${minutes}:${seconds}`
 }
 
+function formatWorkoutDate(createdAt: string) {
+  return new Date(createdAt).toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
+}
+
 export function WorkoutPage() {
-  const generate = useMutation({ mutationFn: generateWorkout })
+  const queryClient = useQueryClient()
   const restTimer = useRestTimer()
 
-  const workout = generate.data
+ 
+  const latest = useQuery({ queryKey: LATEST_WORKOUT_KEY, queryFn: getLatestWorkout })
+
+  const generate = useMutation({
+    mutationFn: generateWorkout,
+    onSuccess: (newWorkout) => queryClient.setQueryData(LATEST_WORKOUT_KEY, newWorkout),
+  })
+
+  const workout = latest.data ?? null
   const slots = workout?.slots ?? []
   const filledCount = slots.filter((slot) => slot.exercise).length
   const exerciseLabel = filledCount === 1 ? 'exercise' : 'exercises'
@@ -27,11 +45,28 @@ export function WorkoutPage() {
         <p className="text-sm font-medium uppercase tracking-widest text-accent">Today</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">Full-body workout</h1>
         <p className="mt-2 text-muted">
-          {workout ? `${filledCount} ${exerciseLabel}` : 'Built from your profile'}
+          {workout
+            ? `${filledCount} ${exerciseLabel} · ${formatWorkoutDate(workout.createdAt)}`
+            : 'Built from your profile'}
         </p>
       </header>
 
-      {!workout && !generate.isPending && (
+      {latest.isPending && (
+        <div className="flex flex-col gap-4" role="status">
+          <span className="sr-only">Loading workout</span>
+          {[0, 1].map((i) => (
+            <div key={i} aria-hidden="true" className="h-72 animate-pulse rounded-3xl bg-surface" />
+          ))}
+        </div>
+      )}
+
+      {latest.error && (
+        <p className="rounded-3xl border border-border p-8 text-center text-danger" role="alert">
+          {latest.error.message}
+        </p>
+      )}
+
+      {!workout && !latest.isPending && !latest.error && !generate.isPending && (
         <div className="rounded-3xl border border-dashed border-border p-8 text-center text-muted">
           No workout yet. Tap the button below to generate one.
         </div>
@@ -64,6 +99,7 @@ export function WorkoutPage() {
                 maxReps={slot.maxReps}
                 targetWeightKg={slot.targetWeightKg}
                 why={slot.why}
+                loggedSets={slot.loggedSets}
                 onSetCompleted={() => restTimer.start(REST_SECONDS)}
               />
             )
@@ -98,7 +134,7 @@ export function WorkoutPage() {
         <button
           type="button"
           onClick={() => generate.mutate()}
-          disabled={generate.isPending}
+          disabled={generate.isPending || latest.isPending}
           className="mx-auto block w-full max-w-md rounded-2xl bg-accent py-4 text-lg font-semibold text-accent-ink shadow-lg shadow-accent/20 transition active:scale-[0.98] disabled:opacity-60"
         >
           {generate.isPending ? 'Generating…' : 'Generate workout'}

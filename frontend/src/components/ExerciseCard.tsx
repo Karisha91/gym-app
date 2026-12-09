@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { logSets } from '../api/client'
+import type { LoggedSet } from '../api/types'
 import { SetRow } from './SetRow'
 
 type ExerciseCardProps = {
@@ -15,6 +16,7 @@ type ExerciseCardProps = {
   maxReps: number
   targetWeightKg: number | null
   why: string | null
+  loggedSets: LoggedSet[]
   onSetCompleted: () => void
 }
 
@@ -22,11 +24,6 @@ type SetDraft = {
   weightKg: number
   reps: number
   done: boolean
-}
-
-type LoggedSet = {
-  weightKg: number
-  reps: number
 }
 
 function formatLabel(value: string) {
@@ -49,17 +46,23 @@ export function ExerciseCard({
   maxReps,
   targetWeightKg,
   why,
+  loggedSets,
   onSetCompleted,
 }: ExerciseCardProps) {
   const showWeight = equipment !== 'BODYWEIGHT'
 
-  const [setDrafts, setSetDrafts] = useState<SetDraft[]>(() =>
-    Array.from({ length: sets }, () => ({
-      weightKg: targetWeightKg ?? 0,
-      reps: maxReps,
-      done: false,
-    })),
-  )
+
+  const [setDrafts, setSetDrafts] = useState<SetDraft[]>(() => {
+    const lastLogged = loggedSets[loggedSets.length - 1]
+    const startWeight = lastLogged?.weightKg ?? targetWeightKg ?? 0
+
+    return Array.from({ length: sets }, (_, index) => {
+      const logged = loggedSets[index]
+      return logged
+        ? { weightKg: logged.weightKg, reps: logged.reps, done: true }
+        : { weightKg: startWeight, reps: maxReps, done: false }
+    })
+  })
 
   const save = useMutation({
     mutationFn: (doneSets: LoggedSet[]) => logSets(workoutId, slotId, doneSets),
@@ -79,6 +82,7 @@ export function ExerciseCard({
     )
   }
 
+
   function toggleDone(index: number) {
 
     const completing = !setDrafts[index].done
@@ -92,10 +96,12 @@ export function ExerciseCard({
       .filter((set) => set.done)
       .map(({ weightKg, reps }) => ({ weightKg, reps }))
 
+
     if (doneSets.length > 0) {
       save.mutate(doneSets)
     }
-    
+
+
     if (completing) {
       onSetCompleted()
     }
