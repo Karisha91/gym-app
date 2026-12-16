@@ -8,6 +8,10 @@ const REST_SECONDS = 90
 
 const LATEST_WORKOUT_KEY = ['workout', 'latest']
 
+type WorkoutPageProps = {
+  onEditProfile: () => void
+}
+
 function formatTime(totalSeconds: number) {
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = String(totalSeconds % 60).padStart(2, '0')
@@ -22,11 +26,11 @@ function formatWorkoutDate(createdAt: string) {
   })
 }
 
-export function WorkoutPage() {
+export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
   const queryClient = useQueryClient()
   const restTimer = useRestTimer()
 
- 
+
   const latest = useQuery({ queryKey: LATEST_WORKOUT_KEY, queryFn: getLatestWorkout })
 
   const generate = useMutation({
@@ -41,14 +45,23 @@ export function WorkoutPage() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-md px-4 pb-48 pt-10">
-      <header className="mb-8">
-        <p className="text-sm font-medium uppercase tracking-widest text-accent">Today</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">Full-body workout</h1>
-        <p className="mt-2 text-muted">
-          {workout
-            ? `${filledCount} ${exerciseLabel} · ${formatWorkoutDate(workout.createdAt)}`
-            : 'Built from your profile'}
-        </p>
+      <header className="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium uppercase tracking-widest text-accent">Today</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">Full-body workout</h1>
+          <p className="mt-2 text-muted">
+            {workout
+              ? `${filledCount} ${exerciseLabel} · ${formatWorkoutDate(workout.createdAt)}`
+              : 'Built from your profile'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onEditProfile}
+          className="flex h-11 shrink-0 items-center rounded-2xl border border-border bg-surface px-4 text-sm font-semibold transition active:scale-95"
+        >
+          Profile
+        </button>
       </header>
 
       {latest.isPending && (

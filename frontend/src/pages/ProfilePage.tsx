@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiRequestError, updateProfile } from '../api/client'
-import type { Goal, SelectableEquipment, SessionMinutes } from '../api/types'
+import type { Goal, Profile, SelectableEquipment, SessionMinutes } from '../api/types'
 
 const GOALS: { value: Goal; title: string; description: string }[] = [
   { value: 'STRENGTH', title: 'Strength', description: 'Heavier weights, fewer reps' },
@@ -20,19 +20,33 @@ const EQUIPMENT: { value: SelectableEquipment; label: string }[] = [
   { value: 'CABLE', label: 'Cable' },
 ]
 
-export function ProfilePage() {
-  const [goal, setGoal] = useState<Goal>('MUSCLE')
-  const [daysPerWeek, setDaysPerWeek] = useState(3)
-  const [sessionMinutes, setSessionMinutes] = useState<SessionMinutes>(45)
-  const [equipment, setEquipment] = useState<SelectableEquipment[]>([])
+type ProfilePageProps = {
+
+  initialProfile?: Profile
+
+  onSaved?: () => void
+
+  onCancel?: () => void
+}
+
+export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePageProps) {
+  const isEditing = initialProfile !== undefined
+  const [goal, setGoal] = useState<Goal>(initialProfile?.goal ?? 'MUSCLE')
+  const [daysPerWeek, setDaysPerWeek] = useState(initialProfile?.daysPerWeek ?? 3)
+  const [sessionMinutes, setSessionMinutes] = useState<SessionMinutes>(
+    initialProfile?.sessionMinutes ?? 45,
+  )
+  const [equipment, setEquipment] = useState<SelectableEquipment[]>(
+    initialProfile?.equipment ?? [],
+  )
 
   const queryClient = useQueryClient()
 
   const save = useMutation({
     mutationFn: updateProfile,
     onSuccess: (savedProfile) => {
-      
       queryClient.setQueryData(['profile'], savedProfile)
+      onSaved?.()
     },
   })
 
@@ -60,9 +74,26 @@ export function ProfilePage() {
   return (
     <main className="mx-auto min-h-dvh max-w-md px-4 pb-40 pt-10">
       <header className="mb-8">
-        <p className="text-sm font-medium uppercase tracking-widest text-accent">Welcome</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">Set up your plan</h1>
-        <p className="mt-2 text-muted">A few quick choices and you're ready to train.</p>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="mb-4 flex h-11 items-center rounded-2xl border border-border bg-surface px-4 text-sm font-semibold transition active:scale-95"
+          >
+            ← Back
+          </button>
+        )}
+        <p className="text-sm font-medium uppercase tracking-widest text-accent">
+          {isEditing ? 'Profile' : 'Welcome'}
+        </p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">
+          {isEditing ? 'Your plan' : 'Set up your plan'}
+        </h1>
+        <p className="mt-2 text-muted">
+          {isEditing
+            ? 'Changes apply to your next new workout.'
+            : "A few quick choices and you're ready to train."}
+        </p>
       </header>
 
       <section>
@@ -179,7 +210,7 @@ export function ProfilePage() {
           disabled={save.isPending}
           className="mx-auto block w-full max-w-md rounded-2xl bg-accent py-4 text-lg font-semibold text-accent-ink shadow-lg shadow-accent/20 transition active:scale-[0.98] disabled:opacity-60"
         >
-          {save.isPending ? 'Saving…' : 'Save and continue'}
+          {save.isPending ? 'Saving…' : isEditing ? 'Save changes' : 'Save and continue'}
         </button>
       </div>
     </main>

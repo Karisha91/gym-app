@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getProfile } from './api/client'
-import { WorkoutPage } from './pages/WorkoutPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { WorkoutPage } from './pages/WorkoutPage'
+
+type View = 'workout' | 'profile'
 
 function App() {
   const profile = useQuery({ queryKey: ['profile'], queryFn: getProfile })
+  const [view, setView] = useState<View>('workout')
 
   if (profile.isPending) {
     return (
@@ -22,11 +26,28 @@ function App() {
     )
   }
 
+  // First run: no profile yet.
   if (profile.data === null) {
     return <ProfilePage />
   }
 
-  return <WorkoutPage />
+  return (
+    <>
+      {/* The workout stays mounted while the profile is open, only hidden.
+          That keeps ticked sets, edited weights and the rest timer alive. */}
+      <div hidden={view !== 'workout'}>
+        <WorkoutPage onEditProfile={() => setView('profile')} />
+      </div>
+
+      {view === 'profile' && (
+        <ProfilePage
+          initialProfile={profile.data}
+          onSaved={() => setView('workout')}
+          onCancel={() => setView('workout')}
+        />
+      )}
+    </>
+  )
 }
 
 export default App
