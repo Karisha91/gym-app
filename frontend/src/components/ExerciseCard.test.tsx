@@ -158,4 +158,20 @@ describe('ExerciseCard set logging', () => {
     expect(screen.queryAllByRole('group', { name: 'Weight' })).toHaveLength(0)
     expect(repsGroups()).toHaveLength(3)
   })
+
+
+    it('says "Bodyweight" instead of asking for a weight on bodyweight exercises', () => {
+    renderCard({ equipment: 'BODYWEIGHT', targetWeightKg: null })
+
+    const targetBox = screen.getByText('Target').parentElement
+    expect(targetBox).toHaveTextContent('Bodyweight')
+    expect(targetBox).not.toHaveTextContent('Pick your weight')
+  })
+
+  it('still asks for a weight on weighted exercises with no history', () => {
+    renderCard({ targetWeightKg: null })
+
+    const targetBox = screen.getByText('Target').parentElement
+    expect(targetBox).toHaveTextContent('Pick your weight')
+  })
 })

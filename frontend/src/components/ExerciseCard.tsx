@@ -51,7 +51,6 @@ export function ExerciseCard({
 }: ExerciseCardProps) {
   const showWeight = equipment !== 'BODYWEIGHT'
 
-
   const [setDrafts, setSetDrafts] = useState<SetDraft[]>(() => {
     const lastLogged = loggedSets[loggedSets.length - 1]
     const startWeight = lastLogged?.weightKg ?? targetWeightKg ?? 0
@@ -82,9 +81,7 @@ export function ExerciseCard({
     )
   }
 
-
   function toggleDone(index: number) {
-
     const completing = !setDrafts[index].done
 
     const next = setDrafts.map((set, i) =>
@@ -96,11 +93,9 @@ export function ExerciseCard({
       .filter((set) => set.done)
       .map(({ weightKg, reps }) => ({ weightKg, reps }))
 
-
     if (doneSets.length > 0) {
       save.mutate(doneSets)
     }
-
 
     if (completing) {
       onSetCompleted()
@@ -128,8 +123,10 @@ export function ExerciseCard({
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-bg p-4">
           <p className="text-xs uppercase tracking-wider text-muted">Target</p>
-          {targetWeightKg === null ? (
-            <p className="mt-2 text-base font-medium text-muted">Pick your weight</p>
+          {!showWeight || targetWeightKg === null ? (
+            <p className="mt-2 text-base font-medium text-muted">
+              {showWeight ? 'Pick your weight' : 'Bodyweight'}
+            </p>
           ) : (
             <p className="mt-1 flex items-baseline gap-1">
               <span className="text-4xl font-bold tabular-nums text-accent">
