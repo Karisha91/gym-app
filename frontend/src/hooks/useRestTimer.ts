@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 export function useRestTimer() {
   const [endTime, setEndTime] = useState<number | null>(null)
-  const [now, setNow] = useState<number>(Date.now())
+  const [now, setNow] = useState<number>(0)
 
   useEffect(() => {
     if (endTime === null) return
@@ -11,7 +11,6 @@ export function useRestTimer() {
       const currentTime = Date.now()
       setNow(currentTime)
 
-      
       if (currentTime >= endTime) {
         setEndTime(null)
         clearInterval(interval)
@@ -24,7 +23,6 @@ export function useRestTimer() {
   const start = (seconds: number) => {
     const current = Date.now()
     setEndTime(current + seconds * 1000)
-   
     setNow(current)
   }
 

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -35,7 +35,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         cleanupOutdatedCaches: true,
-        // Page navigations fall back to the app shell, but never for the API.
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
       },
@@ -48,5 +47,10 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+  },
+   test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+    css: false,
   },
 })

@@ -1,0 +1,161 @@
+import type { ComponentProps } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { logSets } from '../api/client'
+import { ExerciseCard } from './ExerciseCard'
+
+
+vi.mock('../api/client', () => ({
+  logSets: vi.fn(),
+}))
+
+beforeEach(() => {
+  vi.mocked(logSets).mockReset()
+  vi.mocked(logSets).mockResolvedValue(undefined)
+})
+
+function renderCard(overrides: Partial<ComponentProps<typeof ExerciseCard>> = {}) {
+  const onSetCompleted = vi.fn()
+  const queryClient = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  })
+
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ExerciseCard
+        workoutId={7}
+        slotId={42}
+        position={1}
+        name="Goblet Squat"
+        muscleGroup="QUADS"
+        equipment="DUMBBELL"
+        sets={3}
+        minReps={8}
+        maxReps={12}
+        targetWeightKg={20}
+        why="A good fit for your goal."
+        loggedSets={[]}
+        onSetCompleted={onSetCompleted}
+        {...overrides}
+      />
+    </QueryClientProvider>,
+  )
+
+  return { onSetCompleted }
+}
+
+const weightGroups = () => screen.getAllByRole('group', { name: 'Weight' })
+const repsGroups = () => screen.getAllByRole('group', { name: 'Reps' })
+const tickButton = (setNumber: number) =>
+  screen.getByRole('button', { name: `Mark set ${setNumber} done` })
+const increaseWeightButton = (index: number) =>
+  screen.getAllByRole('button', { name: 'Increase Weight' })[index]
+
+describe('ExerciseCard set logging', () => {
+  it('starts with one row per set, prefilled from the target weight and the top of the rep range', () => {
+    renderCard()
+
+    expect(weightGroups()).toHaveLength(3)
+    for (const group of weightGroups()) expect(group).toHaveTextContent('20')
+    for (const group of repsGroups()) expect(group).toHaveTextContent('12')
+  })
+
+  it('carries a weight change down to the later sets that are not done', async () => {
+    const user = userEvent.setup()
+    renderCard()
+
+    await user.click(increaseWeightButton(0))
+
+    for (const group of weightGroups()) expect(group).toHaveTextContent('22.5')
+  })
+
+  it('never changes the weight of a set that is already done', async () => {
+    const user = userEvent.setup()
+    renderCard()
+
+    await user.click(tickButton(2))
+    await user.click(increaseWeightButton(0))
+
+    expect(weightGroups()[0]).toHaveTextContent('22.5')
+    expect(weightGroups()[1]).not.toHaveTextContent('22.5')
+    expect(weightGroups()[2]).toHaveTextContent('22.5')
+  })
+
+  it('saves only the done sets when a set is ticked', async () => {
+    const user = userEvent.setup()
+    renderCard()
+
+    await user.click(tickButton(1))
+
+    await waitFor(() =>
+      expect(logSets).toHaveBeenCalledWith(7, 42, [{ weightKg: 20, reps: 12 }]),
+    )
+  })
+
+  it('saves every done set, in order, when a second set is ticked', async () => {
+    const user = userEvent.setup()
+    renderCard()
+
+    await user.click(tickButton(1))
+    await user.click(tickButton(2))
+
+    await waitFor(() =>
+      expect(logSets).toHaveBeenLastCalledWith(7, 42, [
+        { weightKg: 20, reps: 12 },
+        { weightKg: 20, reps: 12 },
+      ]),
+    )
+  })
+
+  it('starts the rest timer when a set is ticked on, not when it is ticked off', async () => {
+    const user = userEvent.setup()
+    const { onSetCompleted } = renderCard()
+
+    await user.click(tickButton(1))
+    expect(onSetCompleted).toHaveBeenCalledTimes(1)
+
+    await user.click(tickButton(1))
+    expect(onSetCompleted).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not call the API when the last done set is un-ticked', async () => {
+    const user = userEvent.setup()
+    renderCard()
+
+    await user.click(tickButton(1))
+    await waitFor(() => expect(logSets).toHaveBeenCalledTimes(1))
+
+
+    await user.click(tickButton(1))
+
+    expect(logSets).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows already-logged sets as done after a reload', () => {
+    const { onSetCompleted } = renderCard({
+      loggedSets: [{ weightKg: 25, reps: 10 }],
+    })
+
+    expect(tickButton(1)).toHaveAttribute('aria-pressed', 'true')
+    expect(tickButton(2)).toHaveAttribute('aria-pressed', 'false')
+
+    expect(weightGroups()[0]).toHaveTextContent('25')
+    expect(repsGroups()[0]).toHaveTextContent('10')
+
+   
+    expect(weightGroups()[1]).toHaveTextContent('25')
+    expect(repsGroups()[1]).toHaveTextContent('12')
+
+   
+    expect(onSetCompleted).not.toHaveBeenCalled()
+  })
+
+  it('shows no weight stepper for bodyweight exercises', () => {
+    renderCard({ equipment: 'BODYWEIGHT', targetWeightKg: null })
+
+    expect(screen.queryAllByRole('group', { name: 'Weight' })).toHaveLength(0)
+    expect(repsGroups()).toHaveLength(3)
+  })
+})
