@@ -21,11 +21,8 @@ const EQUIPMENT: { value: SelectableEquipment; label: string }[] = [
 ]
 
 type ProfilePageProps = {
-
   initialProfile?: Profile
-
   onSaved?: () => void
-
   onCancel?: () => void
 }
 
@@ -195,23 +192,25 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
         </div>
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 px-4 pb-6 pt-4 backdrop-blur">
-        {save.error && (
-          <div className="mx-auto mb-3 max-w-md text-center text-sm text-danger" role="alert">
-            <p>{save.error.message}</p>
-            {fieldErrors.map((message) => (
-              <p key={message}>{message}</p>
-            ))}
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={save.isPending}
-          className="mx-auto block w-full max-w-md rounded-2xl bg-accent py-4 text-lg font-semibold text-accent-ink shadow-lg shadow-accent/20 transition active:scale-[0.98] disabled:opacity-60"
-        >
-          {save.isPending ? 'Saving…' : isEditing ? 'Save changes' : 'Save and continue'}
-        </button>
+      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 backdrop-blur">
+        <div className="mx-auto max-w-md px-4 pb-6 pt-4">
+          {save.error && (
+            <div className="mb-3 text-center text-sm text-danger" role="alert">
+              <p>{save.error.message}</p>
+              {fieldErrors.map((message) => (
+                <p key={message}>{message}</p>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={save.isPending}
+            className="block w-full rounded-2xl bg-accent py-4 text-lg font-semibold text-accent-ink shadow-lg shadow-accent/20 transition active:scale-[0.98] disabled:opacity-60"
+          >
+            {save.isPending ? 'Saving…' : isEditing ? 'Save changes' : 'Save and continue'}
+          </button>
+        </div>
       </div>
     </main>
   )

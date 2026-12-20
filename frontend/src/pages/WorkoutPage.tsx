@@ -30,7 +30,6 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
   const queryClient = useQueryClient()
   const restTimer = useRestTimer()
 
-
   const latest = useQuery({ queryKey: LATEST_WORKOUT_KEY, queryFn: getLatestWorkout })
 
   const generate = useMutation({
@@ -120,38 +119,38 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
         </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 px-4 pb-6 pt-4 backdrop-blur">
-        {restTimer.secondsLeft > 0 && (
-          <div className="mx-auto mb-3 flex max-w-md items-center justify-between rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-muted">Rest</p>
-              <p aria-live="off" className="text-3xl font-bold tabular-nums text-accent">
-                {formatTime(restTimer.secondsLeft)}
-              </p>
+      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 backdrop-blur">
+        <div className="mx-auto max-w-md px-4 pb-6 pt-4">
+          {restTimer.secondsLeft > 0 && (
+            <div className="mb-3 flex items-center justify-between rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+              <div>
+                <p className="text-xs uppercase tracking-wider text-muted">Rest</p>
+                <p aria-live="off" className="text-3xl font-bold tabular-nums text-accent">
+                  {formatTime(restTimer.secondsLeft)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={restTimer.stop}
+                className="flex h-11 items-center rounded-2xl border border-border bg-surface px-5 font-semibold transition active:scale-95"
+              >
+                Skip
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={restTimer.stop}
-              className="flex h-11 items-center rounded-2xl border border-border bg-surface px-5 font-semibold transition active:scale-95"
-            >
-              Skip
-            </button>
-          </div>
-        )}
+          )}
 
-        {generate.error && (
-          <p className="mx-auto mb-3 max-w-md text-center text-sm text-danger">
-            {generate.error.message}
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={() => generate.mutate()}
-          disabled={generate.isPending || latest.isPending}
-          className="mx-auto block w-full max-w-md rounded-2xl bg-accent py-4 text-lg font-semibold text-accent-ink shadow-lg shadow-accent/20 transition active:scale-[0.98] disabled:opacity-60"
-        >
-          {generate.isPending ? 'Generating…' : 'Generate workout'}
-        </button>
+          {generate.error && (
+            <p className="mb-3 text-center text-sm text-danger">{generate.error.message}</p>
+          )}
+          <button
+            type="button"
+            onClick={() => generate.mutate()}
+            disabled={generate.isPending || latest.isPending}
+            className="block w-full rounded-2xl bg-accent py-4 text-lg font-semibold text-accent-ink shadow-lg shadow-accent/20 transition active:scale-[0.98] disabled:opacity-60"
+          >
+            {generate.isPending ? 'Generating…' : 'Generate workout'}
+          </button>
+        </div>
       </div>
     </main>
   )
