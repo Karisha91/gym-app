@@ -1,8 +1,10 @@
 package com.example.gym_app.user;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
+@Profile("dev")
 public class DevCurrentUser implements CurrentUser {
 
     public static final String DEV_EMAIL = "dev@gym.local";
