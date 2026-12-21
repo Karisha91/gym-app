@@ -9,15 +9,16 @@ import org.springframework.stereotype.Component;
 @Profile("dev")
 public class DevUserSeeder implements ApplicationRunner {
 
-
     private final UserRepository userRepository;
 
-    public DevUserSeeder(UserRepository userRepository) { this.userRepository = userRepository; }
+    public DevUserSeeder(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!userRepository.existsByEmail(CurrentUser.DEV_EMAIL)) {
-            userRepository.save(new User(CurrentUser.DEV_EMAIL));
+        if (!userRepository.existsByEmail(DevCurrentUser.DEV_EMAIL)) {
+            userRepository.save(new User(DevCurrentUser.DEV_EMAIL));
         }
     }
 }
