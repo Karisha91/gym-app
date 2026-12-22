@@ -20,6 +20,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
+            GoogleOidcUserService googleOidcUserService,
             @Value("${app.frontend-url}") String frontendUrl
     ) throws Exception {
         http
@@ -29,7 +30,9 @@ public class SecurityConfig {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(oauth -> oauth
-                        .defaultSuccessUrl(frontendUrl, true))
+                        .userInfoEndpoint(userInfo -> userInfo.oidcUserService(googleOidcUserService))
+                        .defaultSuccessUrl(frontendUrl, true)
+                        .failureUrl(frontendUrl + "?login=failed"))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler()))
