@@ -1,5 +1,4 @@
-import type { ApiError, LoggedSet, Profile, Workout } from './types'
-
+import type { ApiError, LoggedSet, Me, Profile, Workout } from './types'
 
 export class ApiRequestError extends Error {
   status: number
@@ -13,22 +12,39 @@ export class ApiRequestError extends Error {
   }
 }
 
+const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
 
-async function request(input: string, init?: RequestInit): Promise<Response> {
+
+function readCsrfToken(): string | null {
+  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+
+async function request(input: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers)
+  const method = (init.method ?? 'GET').toUpperCase()
+
+  if (!SAFE_METHODS.includes(method)) {
+    const token = readCsrfToken()
+    if (token) {
+      headers.set('X-XSRF-TOKEN', token)
+    }
+  }
+
   try {
-    return await fetch(input, init)
+    return await fetch(input, { ...init, headers })
   } catch {
     throw new ApiRequestError("Can't reach the server. Check your connection and try again.", 0)
   }
 }
-
 
 async function throwApiError(response: Response): Promise<never> {
   let body: ApiError | null = null
   try {
     body = (await response.json()) as ApiError
   } catch {
-    // body is not JSON, ignore
+    // body wasn't JSON, keep it null
   }
 
   const fallbackMessage =
@@ -43,6 +59,28 @@ async function throwApiError(response: Response): Promise<never> {
   )
 }
 
+
+export async function getMe(): Promise<Me | null> {
+  const response = await request('/api/me')
+
+  if (response.status === 401) {
+    return null
+  }
+  if (!response.ok) {
+    await throwApiError(response)
+  }
+
+  return (await response.json()) as Me
+}
+
+export async function logout(): Promise<void> {
+  const response = await request('/api/logout', { method: 'POST' })
+
+  if (!response.ok) {
+    await throwApiError(response)
+  }
+}
+
 export async function generateWorkout(): Promise<Workout> {
   const response = await request('/api/workouts/generate', { method: 'POST' })
 
@@ -52,6 +90,7 @@ export async function generateWorkout(): Promise<Workout> {
 
   return (await response.json()) as Workout
 }
+
 
 export async function getLatestWorkout(): Promise<Workout | null> {
   const response = await request('/api/workouts/latest')

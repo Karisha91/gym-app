@@ -55,3 +55,7 @@ export type Profile = {
   sessionMinutes: SessionMinutes
   equipment: SelectableEquipment[]
 }
+
+export type Me = {
+  email: string
+}
