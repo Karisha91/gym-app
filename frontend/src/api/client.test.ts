@@ -1,22 +1,31 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ApiRequestError,
+  generateWorkout,
   getLatestWorkout,
+  getMe,
   getProfile,
   logSets,
+  logout,
   updateProfile,
 } from './client'
 import type { LoggedSet, Profile, Workout } from './types'
 
 const fetchMock = vi.fn()
 
+function clearCsrfCookie() {
+  document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+}
+
 beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
+  clearCsrfCookie()
 })
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  clearCsrfCookie()
 })
 
 function jsonResponse(body: unknown, status = 200) {
@@ -33,6 +42,10 @@ async function catchError(promise: Promise<unknown>): Promise<ApiRequestError> {
     return error as ApiRequestError
   }
   throw new Error('Expected the promise to reject')
+}
+
+function sentHeaders(callIndex = 0): Headers {
+  return new Headers(fetchMock.mock.calls[callIndex][1].headers)
 }
 
 const workout: Workout = {
@@ -75,6 +88,78 @@ describe('getProfile', () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(profile))
 
     await expect(getProfile()).resolves.toEqual(profile)
+  })
+})
+
+describe('getMe', () => {
+  it('returns who is signed in', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ email: 'ivan@example.com' }))
+
+    await expect(getMe()).resolves.toEqual({ email: 'ivan@example.com' })
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/me')
+  })
+
+  it('returns null on 401, because "not signed in" is not an error', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }))
+
+    await expect(getMe()).resolves.toBeNull()
+  })
+
+  it('still throws on other failures', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('Bad Gateway', { status: 502 }))
+
+    const error = await catchError(getMe())
+
+    expect(error.status).toBe(502)
+  })
+})
+
+describe('logout', () => {
+  it('posts to the logout endpoint', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
+
+    await expect(logout()).resolves.toBeUndefined()
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/logout')
+    expect(fetchMock.mock.calls[0][1].method).toBe('POST')
+  })
+})
+
+describe('CSRF header', () => {
+  it('copies the XSRF-TOKEN cookie into X-XSRF-TOKEN on writes', async () => {
+    document.cookie = 'XSRF-TOKEN=abc%20123; path=/'
+    fetchMock.mockResolvedValueOnce(jsonResponse(workout))
+
+    await generateWorkout()
+
+    expect(sentHeaders().get('X-XSRF-TOKEN')).toBe('abc 123')
+  })
+
+  it('also sends it on PUT requests that already have their own headers', async () => {
+    document.cookie = 'XSRF-TOKEN=token-1; path=/'
+    fetchMock.mockResolvedValueOnce(jsonResponse(profile))
+
+    await updateProfile(profile)
+
+    expect(sentHeaders().get('X-XSRF-TOKEN')).toBe('token-1')
+    expect(sentHeaders().get('Content-Type')).toBe('application/json')
+  })
+
+  it('does not send it on reads', async () => {
+    document.cookie = 'XSRF-TOKEN=token-1; path=/'
+    fetchMock.mockResolvedValueOnce(jsonResponse(profile))
+
+    await getProfile()
+
+    expect(sentHeaders().get('X-XSRF-TOKEN')).toBeNull()
+  })
+
+  it('sends no header when there is no cookie yet', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(workout))
+
+    await generateWorkout()
+
+    expect(sentHeaders().get('X-XSRF-TOKEN')).toBeNull()
   })
 })
 
@@ -147,10 +232,10 @@ describe('logSets', () => {
 
     await expect(logSets(7, 42, sets)).resolves.toBeUndefined()
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/workouts/7/slots/42/sets', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sets }),
-    })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/workouts/7/slots/42/sets')
+    expect(init.method).toBe('PUT')
+    expect(init.body).toBe(JSON.stringify({ sets }))
+    expect(sentHeaders().get('Content-Type')).toBe('application/json')
   })
 })
