@@ -193,7 +193,11 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
         </div>
       </section>
 
-      <SignOutButton />
+      {!isEditing && (
+        <div className="mt-8 flex justify-center">
+          <SignOutButton />
+        </div>
+      )}
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 backdrop-blur">
         <div className="mx-auto max-w-md px-4 pb-6 pt-4">
