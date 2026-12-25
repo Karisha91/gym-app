@@ -21,6 +21,12 @@ const EQUIPMENT: { value: SelectableEquipment; label: string }[] = [
   { value: 'CABLE', label: 'Cable' },
 ]
 
+function formatDuration(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`
+}
+
 type ProfilePageProps = {
   initialProfile?: Profile
   onSaved?: () => void
@@ -166,6 +172,10 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
             )
           })}
         </div>
+        <p className="mt-3 text-center text-sm text-muted">
+          {daysPerWeek} × {sessionMinutes} min = {formatDuration(daysPerWeek * sessionMinutes)} per
+          week
+        </p>
       </section>
 
       <section className="mt-8">
