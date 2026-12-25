@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiRequestError, updateProfile } from '../api/client'
 import type { Goal, Profile, SelectableEquipment, SessionMinutes } from '../api/types'
+import { SignOutButton } from '../components/SignOutButton'
 
 const GOALS: { value: Goal; title: string; description: string }[] = [
   { value: 'STRENGTH', title: 'Strength', description: 'Heavier weights, fewer reps' },
@@ -191,6 +192,8 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
           </div>
         </div>
       </section>
+
+      <SignOutButton />
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 backdrop-blur">
         <div className="mx-auto max-w-md px-4 pb-6 pt-4">
