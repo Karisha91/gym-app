@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { logSets } from '../api/client'
 import type { LoggedSet } from '../api/types'
+import { ExerciseAnimation } from '../exercise-animations/ExerciseAnimation'
 import { SetRow } from './SetRow'
+
+const ANIMATION_SIZE = 96
 
 type ExerciseCardProps = {
   workoutId: number
@@ -104,21 +107,30 @@ export function ExerciseCard({
 
   return (
     <article className="rounded-3xl border border-border bg-surface p-5 shadow-lg shadow-black/30">
-      <header className="flex items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent">
-          {position}
-        </span>
-        <h2 className="text-lg font-semibold leading-tight">{name}</h2>
-      </header>
+      <header className="flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent">
+              {position}
+            </span>
+            <h2 className="text-lg font-semibold leading-tight">{name}</h2>
+          </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <span className="rounded-full border border-border px-3 py-1 text-xs text-muted">
-          {formatLabel(muscleGroup)}
-        </span>
-        <span className="rounded-full border border-border px-3 py-1 text-xs text-muted">
-          {formatLabel(equipment)}
-        </span>
-      </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="rounded-full border border-border px-3 py-1 text-xs text-muted">
+              {formatLabel(muscleGroup)}
+            </span>
+            <span className="rounded-full border border-border px-3 py-1 text-xs text-muted">
+              {formatLabel(equipment)}
+            </span>
+          </div>
+        </div>
+
+        {/* Stays empty, and takes no space, for an exercise without an animation. */}
+        <div className="shrink-0 empty:hidden">
+          <ExerciseAnimation name={name} size={ANIMATION_SIZE} />
+        </div>
+      </header>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-bg p-4">
