@@ -3,6 +3,11 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const backend = {
+  target: 'http://localhost:8080',
+  changeOrigin: true,
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -36,19 +41,17 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/oauth2\//],
       },
     }),
   ],
   server: {
     proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      },
+      '/api': backend,
+      '/oauth2': backend,
     },
   },
-   test: {
+  test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     css: false,
