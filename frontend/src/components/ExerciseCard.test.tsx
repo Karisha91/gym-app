@@ -175,3 +175,18 @@ describe('ExerciseCard set logging', () => {
     expect(targetBox).toHaveTextContent('Pick your weight')
   })
 })
+
+describe('ExerciseCard animation', () => {
+  it('shows the animation that belongs to the exercise', () => {
+    renderCard({ name: 'Push-Up' })
+
+    expect(screen.getByRole('img', { name: 'Push-Up demonstration' })).toBeInTheDocument()
+  })
+
+  it('still shows the card when an exercise has no animation', () => {
+    renderCard({ name: 'Brand New Exercise' })
+
+    expect(screen.getByRole('heading', { name: 'Brand New Exercise' })).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+})

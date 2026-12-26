@@ -1,0 +1,7 @@
+/*
+ * The app's own styles, loaded as a separate file.
+ * Tailwind lists the classes in use when a stylesheet is first loaded. index.css may have been
+ * loaded before these files existed, and then the preview's layout classes would be missing.
+ */
+@import '../../index.css';
+@source '..';
