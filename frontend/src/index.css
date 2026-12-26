@@ -9,6 +9,16 @@
   --color-accent: #34d399;
   --color-accent-ink: #04130d;
   --color-danger: #f87171;
+
+  /* Barbell plates slide onto the bar from the right. */
+  --animate-plate-load: plate-load 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+  @keyframes plate-load {
+    from {
+      transform: translateX(260px);
+      opacity: 0;
+    }
+  }
 }
 
 body {
