@@ -46,7 +46,7 @@ export function SetupBarbell({ loadedPlates, clampOn, label }: SetupBarbellProps
       role="img"
       aria-label={label}
       viewBox="0 0 390 160"
-      className="pointer-events-none block w-full"
+      className="fade-bar-end pointer-events-none block w-full"
     >
       <BarbellDefs id={id} />
       <ellipse cx="195" cy="80" rx="185" ry="80" fill={`url(#${id}-glow)`} />

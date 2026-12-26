@@ -21,7 +21,7 @@ export function Barbell({ animate }: { animate: boolean }) {
       aria-hidden="true"
       viewBox="0 0 390 400"
       preserveAspectRatio="xMinYMid"
-      className="pointer-events-none block max-h-[48svh] w-full shrink-0"
+      className="fade-bar-end pointer-events-none block max-h-[48svh] w-full shrink-0"
     >
       <BarbellDefs id={id} />
       <ellipse cx="180" cy="200" rx="195" ry="198" fill={`url(#${id}-glow)`} />

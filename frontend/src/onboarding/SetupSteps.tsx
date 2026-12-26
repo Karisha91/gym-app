@@ -62,7 +62,7 @@ export function DaysStep({ daysPerWeek, onChange }: DaysStepProps) {
             className="h-[152px] flex-col justify-center gap-0.5 rounded-[20px]"
           >
             <span
-              className={`text-[64px] font-extrabold leading-none ${selected ? 'text-accent' : ''}`}
+              className={`font-heading text-[64px] font-extrabold leading-none font-stretch-[118%] ${selected ? 'text-accent' : ''}`}
             >
               {days}
             </span>

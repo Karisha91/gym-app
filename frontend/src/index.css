@@ -54,6 +54,14 @@
   }
 }
 
+/* On a phone the bar runs off the edge of the screen. When the screen is wider than
+   the page column (max-w-md, 28rem), the bar would end in mid-air, so fade it out. */
+@utility fade-bar-end {
+  @media (width > 28rem) {
+    mask-image: linear-gradient(to right, transparent, black 4rem);
+  }
+}
+
 body {
   background-color: var(--color-bg);
   background-image: radial-gradient(

@@ -2,10 +2,7 @@ import { BarbellLayout } from '../components/BarbellLayout'
 
 export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
   return (
-    <BarbellLayout
-      animateBarbell
-      top={<p className="pt-1 text-[15px] font-semibold">Gym Workout Generator</p>}
-    >
+    <BarbellLayout animateBarbell>
       <div className="mt-auto px-6 motion-safe:animate-rise">
         <h1 className="font-heading text-[38px] font-extrabold font-stretch-[118%] leading-[1.06] tracking-[-0.02em]">
           Walk in knowing what to do.
