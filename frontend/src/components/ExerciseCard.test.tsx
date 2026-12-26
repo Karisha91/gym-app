@@ -36,6 +36,7 @@ function renderCard(overrides: Partial<ComponentProps<typeof ExerciseCard>> = {}
         maxReps={12}
         targetWeightKg={20}
         why="A good fit for your goal."
+        instructions="Hold one dumbbell close to your chest."
         loggedSets={[]}
         onSetCompleted={onSetCompleted}
         {...overrides}
@@ -173,5 +174,44 @@ describe('ExerciseCard set logging', () => {
 
     const targetBox = screen.getByText('Target').parentElement
     expect(targetBox).toHaveTextContent('Pick your weight')
+  })
+})
+
+describe('ExerciseCard instructions', () => {
+  const howToButton = () => screen.getByRole('button', { name: 'How to do it' })
+  const instructions = () => screen.getByText('Hold one dumbbell close to your chest.')
+
+  function expectClosed() {
+    expect(howToButton()).toHaveAttribute('aria-expanded', 'false')
+    expect(instructions()).not.toBeVisible()
+  }
+
+  function expectOpen() {
+    expect(howToButton()).toHaveAttribute('aria-expanded', 'true')
+    expect(instructions()).toBeVisible()
+  }
+
+  it('starts closed, then opens and closes on click', async () => {
+    const user = userEvent.setup()
+    renderCard()
+    expectClosed()
+
+    await user.click(howToButton())
+    expectOpen()
+
+    await user.click(howToButton())
+    expectClosed()
+  })
+
+  it('opens and closes with the keyboard', async () => {
+    const user = userEvent.setup()
+    renderCard()
+
+    howToButton().focus()
+    await user.keyboard('{Enter}')
+    expectOpen()
+
+    await user.keyboard(' ')
+    expectClosed()
   })
 })

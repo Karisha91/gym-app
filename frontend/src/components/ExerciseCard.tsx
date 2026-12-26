@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { logSets } from '../api/client'
 import type { LoggedSet } from '../api/types'
@@ -16,6 +16,7 @@ type ExerciseCardProps = {
   maxReps: number
   targetWeightKg: number | null
   why: string | null
+  instructions: string
   loggedSets: LoggedSet[]
   onSetCompleted: () => void
 }
@@ -46,10 +47,14 @@ export function ExerciseCard({
   maxReps,
   targetWeightKg,
   why,
+  instructions,
   loggedSets,
   onSetCompleted,
 }: ExerciseCardProps) {
   const showWeight = equipment !== 'BODYWEIGHT'
+
+  const [showInstructions, setShowInstructions] = useState(false)
+  const instructionsId = useId()
 
   const [setDrafts, setSetDrafts] = useState<SetDraft[]>(() => {
     const lastLogged = loggedSets[loggedSets.length - 1]
@@ -153,6 +158,35 @@ export function ExerciseCard({
           {why}
         </p>
       )}
+
+      <button
+        type="button"
+        aria-expanded={showInstructions}
+        aria-controls={instructionsId}
+        onClick={() => setShowInstructions((open) => !open)}
+        className="mt-5 flex min-h-11 w-full items-center justify-between rounded-2xl border border-accent px-4 py-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]"
+      >
+        How to do it
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`size-5 text-accent ${showInstructions ? 'rotate-180' : ''}`}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <p
+        id={instructionsId}
+        hidden={!showInstructions}
+        className="mt-3 px-1 text-sm leading-relaxed text-text/80"
+      >
+        {instructions}
+      </p>
 
       <div className="mt-5 flex flex-col gap-2">
         {setDrafts.map((set, index) => (
