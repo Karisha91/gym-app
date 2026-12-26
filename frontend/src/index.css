@@ -6,12 +6,24 @@
   --color-border: #262c34;
   --color-text: #e8ecf1;
   --color-muted: #8b95a1;
+  /* Lighter than muted. Used on the welcome, sign-in and setup pages. */
+  --color-soft: #a3adb8;
   --color-accent: #34d399;
   --color-accent-ink: #04130d;
   --color-danger: #f87171;
 
   /* Barbell plates slide onto the bar from the right. */
   --animate-plate-load: plate-load 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+  /* The welcome text comes up after the first plates. */
+  --animate-rise: rise 0.5s 0.5s ease-out backwards;
+
+  @keyframes rise {
+    from {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+  }
 
   @keyframes plate-load {
     from {

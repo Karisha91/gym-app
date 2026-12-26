@@ -1,9 +1,20 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getMe, logout } from '../api/client'
 import type { Me } from '../api/types'
 import { SignInPage } from '../pages/SignInPage'
+import { WelcomePage } from '../pages/WelcomePage'
 import { AuthContext } from './AuthContext'
+
+// Which page to show while nobody is signed in.
+type SignedOutView = 'welcome' | 'sign-in' | 'sign-in-failed'
+
+// After a failed sign-in the backend sends the browser back to /?login=failed.
+function firstSignedOutView(): SignedOutView {
+  const login = new URLSearchParams(window.location.search).get('login')
+  return login === 'failed' ? 'sign-in-failed' : 'welcome'
+}
 
 function FullScreenMessage({ children }: { children: ReactNode }) {
   return (
@@ -15,12 +26,13 @@ function FullScreenMessage({ children }: { children: ReactNode }) {
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
+  const [signedOutView, setSignedOutView] = useState<SignedOutView>(firstSignedOutView)
   const meQuery = useQuery({ queryKey: ['me'], queryFn: getMe })
 
   const signOutMutation = useMutation({
     mutationFn: logout,
     onSuccess: () => {
-
+      setSignedOutView('welcome')
       queryClient.setQueryData<Me | null>(['me'], null)
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' })
     },
@@ -50,7 +62,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
 
   if (meQuery.data === null) {
-    return <SignInPage />
+    if (signedOutView === 'welcome') {
+      return <WelcomePage onSignIn={() => setSignedOutView('sign-in')} />
+    }
+    return (
+      <SignInPage
+        loginFailed={signedOutView === 'sign-in-failed'}
+        onBack={() => setSignedOutView('welcome')}
+      />
+    )
   }
 
   return (

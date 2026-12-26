@@ -15,7 +15,14 @@ export function Barbell({ animate }: { animate: boolean }) {
   }
 
   return (
-    <svg aria-hidden="true" viewBox="0 0 390 400" className="pointer-events-none block w-full">
+    // On a short screen the height limit makes the barbell smaller, and
+    // xMinYMid keeps the bar attached to the left edge.
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 390 400"
+      preserveAspectRatio="xMinYMid"
+      className="pointer-events-none block max-h-[48svh] w-full shrink-0"
+    >
       <BarbellDefs id={id} />
       <ellipse cx="180" cy="200" rx="195" ry="198" fill={`url(#${id}-glow)`} />
 

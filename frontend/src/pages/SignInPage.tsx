@@ -1,3 +1,6 @@
+import { BackButton } from '../components/BackButton'
+import { BarbellLayout } from '../components/BarbellLayout'
+
 function GoogleLogo() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -21,38 +24,49 @@ function GoogleLogo() {
   )
 }
 
-export function SignInPage() {
+type SignInPageProps = {
+  loginFailed: boolean
+  onBack: () => void
+}
 
-  const loginFailed = new URLSearchParams(window.location.search).get('login') === 'failed'
-
+export function SignInPage({ loginFailed, onBack }: SignInPageProps) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-      <h1 className="text-3xl font-bold tracking-tight">Gym Workout Generator</h1>
-      <p className="mt-2 opacity-70">
-        Full-body workouts for beginners. Sign in to save your profile and track your sets.
-      </p>
-
-      {loginFailed && (
-        <p
-          role="alert"
-          className="mt-6 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
-        >
-          Sign-in didn't work. Please try again.
+    <BarbellLayout
+      animateBarbell={false}
+      top={<BackButton label="Back to welcome" onClick={onBack} />}
+    >
+      <div className="mt-4 px-6">
+        <h1 className="text-[34px] font-extrabold leading-[1.08] tracking-[-0.02em]">
+          Keep every set you log.
+        </h1>
+        <p className="mt-3.5 text-[17px] leading-[1.45] text-soft">
+          Sign in so your next workout can build on your last one.
         </p>
-      )}
+      </div>
 
-     
-      <a
-        href="/oauth2/authorization/google"
-        className="mt-8 flex items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 font-medium text-zinc-900 transition hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        <GoogleLogo />
-        Sign in with Google
-      </a>
+      {/* Sticky: on a short screen the text scrolls and the button stays visible. */}
+      <div className="sticky bottom-0 mt-auto bg-bg px-6 pb-7 pt-3.5">
+        {loginFailed && (
+          <p
+            role="alert"
+            className="mb-3.5 rounded-[14px] border border-red-500/40 bg-red-500/10 px-4 py-3.5 text-[15px] leading-[1.4] text-red-200"
+          >
+            Sign-in didn't work. Please try again.
+          </p>
+        )}
 
-      <p className="mt-4 text-sm opacity-60">
-        We only use your Google email to keep your workouts on your account.
-      </p>
-    </main>
+        <a
+          href="/oauth2/authorization/google"
+          className="flex h-[58px] items-center justify-center gap-3 rounded-2xl bg-white text-[17px] font-semibold text-zinc-900 transition hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <GoogleLogo />
+          Sign in with Google
+        </a>
+
+        <p className="mt-4 text-center text-sm leading-[1.45] text-soft">
+          We only use your Google email to keep your workouts on your account.
+        </p>
+      </div>
+    </BarbellLayout>
   )
 }

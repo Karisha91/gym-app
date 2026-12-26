@@ -36,15 +36,34 @@ afterEach(() => {
 })
 
 describe('AuthGate', () => {
-  it('shows the sign-in link when nobody is signed in', async () => {
+  it('shows the welcome page first when nobody is signed in', async () => {
     vi.mocked(getMe).mockResolvedValue(null)
 
     renderGate()
 
-    const link = await screen.findByRole('link', { name: /sign in with google/i })
-    expect(link.getAttribute('href')).toBe('/oauth2/authorization/google')
+    expect(await screen.findByRole('heading', { name: /walk in knowing/i })).not.toBeNull()
+    expect(screen.queryByRole('link', { name: /sign in with google/i })).toBeNull()
     expect(screen.queryByText('The app')).toBeNull()
   })
+
+  it.each(['Get started', 'I already have an account'])(
+    'opens sign-in with "%s", and Back returns to welcome',
+    async (buttonName) => {
+      vi.mocked(getMe).mockResolvedValue(null)
+
+      renderGate()
+
+      fireEvent.click(await screen.findByRole('button', { name: buttonName }))
+
+      const link = screen.getByRole('link', { name: /sign in with google/i })
+      expect(link.getAttribute('href')).toBe('/oauth2/authorization/google')
+      expect(screen.queryByRole('alert')).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Back to welcome' }))
+
+      expect(screen.getByRole('heading', { name: /walk in knowing/i })).not.toBeNull()
+    },
+  )
 
   it('shows the app and the email when someone is signed in', async () => {
     vi.mocked(getMe).mockResolvedValue({ email: 'ivan@example.com' })
@@ -55,7 +74,7 @@ describe('AuthGate', () => {
     expect(screen.getByText('Signed in as ivan@example.com')).not.toBeNull()
   })
 
-  it('explains a failed sign-in when the URL says login=failed', async () => {
+  it('skips welcome and explains a failed sign-in when the URL says login=failed', async () => {
     window.history.pushState({}, '', '/?login=failed')
     vi.mocked(getMe).mockResolvedValue(null)
 
@@ -63,6 +82,12 @@ describe('AuthGate', () => {
 
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toContain("Sign-in didn't work")
+    expect(screen.getByRole('link', { name: /sign in with google/i })).not.toBeNull()
+
+    // The message is about the last try, so it is gone after going back.
+    fireEvent.click(screen.getByRole('button', { name: 'Back to welcome' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Get started' }))
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('shows an error with a retry button when the server cannot be reached', async () => {
@@ -79,7 +104,8 @@ describe('AuthGate', () => {
     expect(await screen.findByText('The app')).not.toBeNull()
   })
 
-  it('signs out and goes back to the sign-in screen', async () => {
+  it('shows welcome after signing out, even if the URL still says login=failed', async () => {
+    window.history.pushState({}, '', '/?login=failed')
     vi.mocked(getMe).mockResolvedValue({ email: 'ivan@example.com' })
     vi.mocked(logout).mockResolvedValue(undefined)
 
@@ -87,7 +113,7 @@ describe('AuthGate', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
-    expect(await screen.findByRole('link', { name: /sign in with google/i })).not.toBeNull()
+    expect(await screen.findByRole('heading', { name: /walk in knowing/i })).not.toBeNull()
     expect(logout).toHaveBeenCalledTimes(1)
   })
 })
