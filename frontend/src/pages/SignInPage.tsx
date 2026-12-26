@@ -36,7 +36,7 @@ export function SignInPage({ loginFailed, onBack }: SignInPageProps) {
       top={<BackButton label="Back to welcome" onClick={onBack} />}
     >
       <div className="mt-4 px-6">
-        <h1 className="text-[34px] font-extrabold leading-[1.08] tracking-[-0.02em]">
+        <h1 className="font-heading text-[34px] font-extrabold font-stretch-[118%] leading-[1.08] tracking-[-0.02em]">
           Keep every set you log.
         </h1>
         <p className="mt-3.5 text-[17px] leading-[1.45] text-soft">

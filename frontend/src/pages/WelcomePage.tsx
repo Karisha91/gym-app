@@ -7,7 +7,7 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
       top={<p className="pt-1 text-[15px] font-semibold">Gym Workout Generator</p>}
     >
       <div className="mt-auto px-6 motion-safe:animate-rise">
-        <h1 className="text-[38px] font-extrabold leading-[1.06] tracking-[-0.02em]">
+        <h1 className="font-heading text-[38px] font-extrabold font-stretch-[118%] leading-[1.06] tracking-[-0.02em]">
           Walk in knowing what to do.
         </h1>
         <p className="mt-3.5 text-[17px] leading-[1.45] text-soft">

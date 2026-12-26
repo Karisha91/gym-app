@@ -6,6 +6,8 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query'
+// The wdth version has the width axis, which font-stretch needs.
+import '@fontsource-variable/archivo/wdth.css'
 import './index.css'
 import App from './App'
 import { ApiRequestError } from './api/client'

@@ -119,7 +119,7 @@ export function OnboardingPage() {
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.02em] outline-none"
+            className="font-heading text-[32px] font-extrabold font-stretch-[116%] leading-[1.1] tracking-[-0.02em] outline-none"
           >
             {heading.title}
           </h1>
