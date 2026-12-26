@@ -63,6 +63,22 @@ describe('Stepper', () => {
     expect(screen.getByRole('button', { name: 'Increase Weight' })).toBeEnabled()
   })
 
+  it('clamps at the maximum instead of going above it', async () => {
+    const user = userEvent.setup()
+    const { onChange } = renderStepper({ value: 499, max: 500 })
+
+    await user.click(screen.getByRole('button', { name: 'Increase Weight' }))
+
+    expect(onChange).toHaveBeenCalledWith(500)
+  })
+
+  it('disables plus when the value is already at the maximum', () => {
+    renderStepper({ value: 500, max: 500 })
+
+    expect(screen.getByRole('button', { name: 'Increase Weight' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Decrease Weight' })).toBeEnabled()
+  })
+
   it('disables both buttons and ignores clicks when disabled', async () => {
     const user = userEvent.setup()
     const { onChange } = renderStepper({ disabled: true })
