@@ -29,6 +29,9 @@ public class SecurityConfig {
                         .anyRequest().permitAll())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                // Remembering the requested page would store a session for every signed-out visitor.
+                // It is not needed: sign-in always goes to the frontend URL.
+                .requestCache(cache -> cache.disable())
                 .oauth2Login(oauth -> oauth
                         .userInfoEndpoint(userInfo -> userInfo.oidcUserService(googleOidcUserService))
                         .defaultSuccessUrl(frontendUrl, true)
