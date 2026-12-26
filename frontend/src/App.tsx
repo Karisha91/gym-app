@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getProfile } from './api/client'
+import { OnboardingPage } from './pages/OnboardingPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { WorkoutPage } from './pages/WorkoutPage'
 
@@ -28,7 +29,7 @@ function App() {
 
   // First run: no profile yet.
   if (profile.data === null) {
-    return <ProfilePage />
+    return <OnboardingPage />
   }
 
   return (
