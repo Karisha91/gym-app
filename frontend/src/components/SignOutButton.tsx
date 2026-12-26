@@ -1,6 +1,11 @@
 import { useAuth } from '../auth/AuthContext'
 
-export function SignOutButton() {
+type SignOutButtonProps = {
+  // The side of the button that the error message lines up with.
+  errorAlign?: 'left' | 'right'
+}
+
+export function SignOutButton({ errorAlign = 'right' }: SignOutButtonProps) {
   const { email, signOut, isSigningOut, signOutError } = useAuth()
 
   return (
@@ -15,7 +20,12 @@ export function SignOutButton() {
         {isSigningOut ? 'Signing out…' : 'Sign out'}
       </button>
       {signOutError && (
-        <p role="alert" className="absolute right-0 top-full mt-1 w-48 text-right text-xs text-danger">
+        <p
+          role="alert"
+          className={`absolute top-full mt-1 w-48 text-xs text-danger ${
+            errorAlign === 'left' ? 'left-0 text-left' : 'right-0 text-right'
+          }`}
+        >
           {signOutError}
         </p>
       )}

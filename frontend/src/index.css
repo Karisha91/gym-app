@@ -18,6 +18,24 @@
   /* The welcome text comes up after the first plates. */
   --animate-rise: rise 0.5s 0.5s ease-out backwards;
 
+  /* The next setup step comes from the right, the previous one from the left. */
+  --animate-step-forward: step-forward 0.3s ease-out;
+  --animate-step-back: step-back 0.3s ease-out;
+
+  @keyframes step-forward {
+    from {
+      transform: translateX(48px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes step-back {
+    from {
+      transform: translateX(-48px);
+      opacity: 0;
+    }
+  }
+
   @keyframes rise {
     from {
       transform: translateY(16px);
