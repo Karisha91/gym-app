@@ -115,6 +115,7 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
                 maxReps={slot.maxReps}
                 targetWeightKg={slot.targetWeightKg}
                 why={slot.why}
+                instructions={slot.exercise.instructions}
                 loggedSets={slot.loggedSets}
                 onSetCompleted={() => restTimer.start(REST_SECONDS)}
               />
