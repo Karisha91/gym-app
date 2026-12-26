@@ -68,7 +68,12 @@ export function ExerciseCard({
     })
   })
 
+  // The set the user tried to tick while its weight was still 0.
+  const [weightHintIndex, setWeightHintIndex] = useState<number | null>(null)
+
   const save = useMutation({
+    // Saves with the same scope run one after another, in the order they were tapped.
+    scope: { id: `log-sets-${slotId}` },
     mutationFn: (doneSets: LoggedSet[]) => logSets(workoutId, slotId, doneSets),
   })
 
@@ -89,6 +94,11 @@ export function ExerciseCard({
   function toggleDone(index: number) {
     const completing = !setDrafts[index].done
 
+    if (completing && showWeight && setDrafts[index].weightKg === 0) {
+      setWeightHintIndex(index)
+      return
+    }
+
     const next = setDrafts.map((set, i) =>
       i === index ? { ...set, done: !set.done } : set,
     )
@@ -98,9 +108,8 @@ export function ExerciseCard({
       .filter((set) => set.done)
       .map(({ weightKg, reps }) => ({ weightKg, reps }))
 
-    if (doneSets.length > 0) {
-      save.mutate(doneSets)
-    }
+    // Also send an empty list, so the backend removes the last unticked set.
+    save.mutate(doneSets)
 
     if (completing) {
       onSetCompleted()
@@ -197,6 +206,7 @@ export function ExerciseCard({
             reps={set.reps}
             done={set.done}
             showWeight={showWeight}
+            showWeightHint={weightHintIndex === index && set.weightKg === 0}
             onWeightChange={(next) => changeWeight(index, next)}
             onRepsChange={(next) => updateSet(index, { reps: next })}
             onToggleDone={() => toggleDone(index)}

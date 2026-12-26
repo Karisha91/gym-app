@@ -121,17 +121,92 @@ describe('ExerciseCard set logging', () => {
     expect(onSetCompleted).toHaveBeenCalledTimes(1)
   })
 
-  it('does not call the API when the last done set is un-ticked', async () => {
+  it('saves an empty list when the last done set is un-ticked', async () => {
     const user = userEvent.setup()
     renderCard()
 
     await user.click(tickButton(1))
     await waitFor(() => expect(logSets).toHaveBeenCalledTimes(1))
 
+    await user.click(tickButton(1))
+
+    await waitFor(() => expect(logSets).toHaveBeenCalledTimes(2))
+    expect(logSets).toHaveBeenLastCalledWith(7, 42, [])
+  })
+
+  it('waits for a slow save before it sends the next one', async () => {
+    const user = userEvent.setup()
+    let finishFirstSave = () => {}
+    vi.mocked(logSets).mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finishFirstSave = resolve)),
+    )
+    renderCard()
+
+    await user.click(tickButton(1))
+    await user.click(tickButton(1))
+    expect(logSets).toHaveBeenCalledTimes(1)
+
+    finishFirstSave()
+
+    await waitFor(() => expect(logSets).toHaveBeenCalledTimes(2))
+    expect(logSets).toHaveBeenLastCalledWith(7, 42, [])
+  })
+
+  it('still sends the next save when the one before it fails', async () => {
+    const user = userEvent.setup()
+    let failFirstSave = () => {}
+    vi.mocked(logSets).mockImplementationOnce(
+      () => new Promise<void>((_, reject) => (failFirstSave = () => reject(new Error('No signal')))),
+    )
+    renderCard()
+
+    await user.click(tickButton(1))
+    await user.click(tickButton(1))
+    failFirstSave()
+
+    await waitFor(() => expect(logSets).toHaveBeenCalledTimes(2))
+    expect(logSets).toHaveBeenLastCalledWith(7, 42, [])
+  })
+
+  it('does not tick a weighted set at 0 kg and asks for a weight first', async () => {
+    const user = userEvent.setup()
+    const { onSetCompleted } = renderCard({ targetWeightKg: null })
 
     await user.click(tickButton(1))
 
-    expect(logSets).toHaveBeenCalledTimes(1)
+    expect(tickButton(1)).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByText('Pick a weight first')).toBeInTheDocument()
+    expect(logSets).not.toHaveBeenCalled()
+    expect(onSetCompleted).not.toHaveBeenCalled()
+
+    await user.click(increaseWeightButton(0))
+    expect(screen.queryByText('Pick a weight first')).not.toBeInTheDocument()
+
+    await user.click(tickButton(1))
+    await waitFor(() =>
+      expect(logSets).toHaveBeenCalledWith(7, 42, [{ weightKg: 2.5, reps: 12 }]),
+    )
+  })
+
+  it('can still un-tick an old set that was saved with 0 kg', async () => {
+    const user = userEvent.setup()
+    renderCard({ loggedSets: [{ weightKg: 0, reps: 10 }] })
+
+    await user.click(tickButton(1))
+
+    expect(tickButton(1)).toHaveAttribute('aria-pressed', 'false')
+    await waitFor(() => expect(logSets).toHaveBeenCalledWith(7, 42, []))
+  })
+
+  it('saves bodyweight sets with 0 kg', async () => {
+    const user = userEvent.setup()
+    renderCard({ equipment: 'BODYWEIGHT', targetWeightKg: null })
+
+    await user.click(tickButton(1))
+
+    await waitFor(() =>
+      expect(logSets).toHaveBeenCalledWith(7, 42, [{ weightKg: 0, reps: 12 }]),
+    )
   })
 
   it('shows already-logged sets as done after a reload', () => {

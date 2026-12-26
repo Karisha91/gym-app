@@ -8,6 +8,6 @@ import java.util.List;
 
 public record LogSetsRequest(
         @NotNull
-        @Size(min = 1, max = 10)
+        @Size(max = 10)
         List<@NotNull @Valid SetEntry> sets
 ) {}

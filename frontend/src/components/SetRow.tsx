@@ -1,11 +1,16 @@
 import { Stepper } from './Stepper'
 
+// Same limits as SetEntry in the backend.
+const MAX_WEIGHT_KG = 500
+const MAX_REPS = 100
+
 type SetRowProps = {
   setNumber: number
   weightKg: number
   reps: number
   done: boolean
   showWeight: boolean
+  showWeightHint: boolean
   onWeightChange: (next: number) => void
   onRepsChange: (next: number) => void
   onToggleDone: () => void
@@ -17,6 +22,7 @@ export function SetRow({
   reps,
   done,
   showWeight,
+  showWeightHint,
   onWeightChange,
   onRepsChange,
   onToggleDone,
@@ -53,6 +59,7 @@ export function SetRow({
             onChange={onWeightChange}
             step={2.5}
             min={0}
+            max={MAX_WEIGHT_KG}
             label="Weight"
             unit="kg"
             disabled={done}
@@ -63,9 +70,16 @@ export function SetRow({
           onChange={onRepsChange}
           step={1}
           min={1}
+          max={MAX_REPS}
           label="Reps"
           disabled={done}
         />
+      </div>
+
+      <div aria-live="polite">
+        {showWeightHint && (
+          <p className="mt-2 text-center text-sm text-accent">Pick a weight first</p>
+        )}
       </div>
     </div>
   )
