@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-query'
 import { getLatestWorkout, getMe, getProfile, logSets, logout, updateProfile } from './api/client'
 import type { Profile, WorkoutSlot } from './api/types'
 import App from './App'
@@ -66,7 +66,16 @@ async function openWorkout() {
   await screen.findByRole('heading', { name: 'Squat' })
 }
 
+// React Query loads again when the user comes back to the app.
+async function comeBackToTheApp() {
+  await act(async () => {
+    focusManager.setFocused(false)
+    focusManager.setFocused(true)
+  })
+}
+
 beforeEach(() => {
+  vi.resetAllMocks()
   // jsdom has no layout, so keep the scroll position by hand.
   vi.stubGlobal('scrollY', 0)
   vi.stubGlobal('scrollTo', (_x: number, y: number) => vi.stubGlobal('scrollY', y))
@@ -83,6 +92,10 @@ beforeEach(() => {
   })
 })
 
+afterEach(() => {
+  focusManager.setFocused(undefined)
+})
+
 describe('When the profile cannot load', () => {
   it('shows the error, and "Try again" opens the workout', async () => {
     vi.mocked(getProfile).mockRejectedValueOnce(new Error("The server isn't responding."))
@@ -94,6 +107,24 @@ describe('When the profile cannot load', () => {
 
     expect(await screen.findByRole('heading', { name: 'Squat' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('keeps the workout as it was when a background refresh fails', async () => {
+    await openWorkout()
+    await userEvent.click(button(/Bench/))
+    await userEvent.click(button('Mark set 1 done'))
+    await userEvent.click(button('Increase Weight'))
+
+    vi.mocked(getProfile).mockRejectedValue(new Error("The server isn't responding."))
+    await comeBackToTheApp()
+    await waitFor(() => expect(getProfile).toHaveBeenCalledTimes(2))
+    await act(async () => {}) // let the page show the result
+
+    expect(screen.queryByText("The server isn't responding.")).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Bench' })).toBeInTheDocument()
+    expect(screen.getByText('20 kg × 12')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Weight' })).toHaveTextContent('22.5')
+    expect(button('Skip')).toBeInTheDocument()
   })
 })
 

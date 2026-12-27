@@ -39,7 +39,9 @@ function App() {
     )
   }
 
-  if (profile.error) {
+  // Only when there is no profile at all. If a later refresh fails, the profile we have is still
+  // good, and the workout must stay on the screen with its unsaved weights and rest timer.
+  if (profile.data === undefined) {
     return <FullScreenError message={profile.error.message} onRetry={() => profile.refetch()} />
   }
 
