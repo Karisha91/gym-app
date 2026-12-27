@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { BackButton } from '../components/BackButton'
+import { SectionHeader } from '../components/SectionHeader'
 
 const CONTACT_EMAIL = 'firstrep.help@gmail.com'
 const LAST_UPDATED = '27 December 2026'
@@ -9,7 +10,7 @@ function ContactLink() {
   return (
     <a
       href={`mailto:${CONTACT_EMAIL}`}
-      className="text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"
+      className="text-accent underline underline-offset-2"
     >
       {CONTACT_EMAIL}
     </a>
@@ -18,9 +19,9 @@ function ContactLink() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="mt-2 flex flex-col gap-3 leading-relaxed text-soft">{children}</div>
+    <section className="mt-4">
+      <SectionHeader title={title} />
+      <div className="grid gap-3 text-soft">{children}</div>
     </section>
   )
 }
@@ -32,10 +33,10 @@ export function PrivacyPage({ onBack }: { onBack: () => void }) {
   }, [])
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-6 pb-16 pt-5">
+    <main className="mx-auto min-h-dvh max-w-md px-4 pb-16 pt-5">
       <BackButton label="Back" onClick={onBack} />
-      <h1 className="mt-6 text-3xl font-bold tracking-tight">Privacy</h1>
-      <p className="mt-2 text-sm text-muted">Last updated: {LAST_UPDATED}</p>
+      <h1 className="g-page-title mt-5">Privacy</h1>
+      <p className="mt-2 text-sm text-soft">Last updated: {LAST_UPDATED}</p>
 
       <Section title="What we store">
         <ul className="flex list-disc flex-col gap-2 pl-5">

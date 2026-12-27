@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { BarbellLayout } from '../components/BarbellLayout'
+import { Button } from '../components/Button'
 
 type LoadingPlanPageProps = {
   // Set when the first workout could not be loaded.
@@ -19,11 +20,11 @@ export function LoadingPlanPage({ errorMessage, onRetry }: LoadingPlanPageProps)
 
   return (
     <BarbellLayout animateBarbell>
-      <div className="mt-4 px-6 pb-7 text-center">
+      <div className="mt-4 px-4 pb-4 text-center">
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className={`font-heading text-[28px] font-extrabold font-stretch-[116%] leading-[1.1] tracking-[-0.02em] outline-none ${
+          className={`g-page-title outline-none ${
             errorMessage ? '' : 'motion-safe:animate-pulse'
           }`}
         >
@@ -32,17 +33,13 @@ export function LoadingPlanPage({ errorMessage, onRetry }: LoadingPlanPageProps)
 
         {errorMessage && (
           <>
-            <div role="alert" className="mt-3 text-base leading-[1.45] text-soft">
+            <div role="alert" className="mb-6 mt-2 text-soft">
               <p>We couldn't load your first workout.</p>
               <p>{errorMessage}</p>
             </div>
-            <button
-              type="button"
-              onClick={onRetry}
-              className="mt-6 h-[58px] w-full rounded-2xl bg-accent text-lg font-bold text-accent-ink transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]"
-            >
+            <Button variant="primary" onClick={onRetry}>
               Try again
-            </button>
+            </Button>
           </>
         )}
       </div>

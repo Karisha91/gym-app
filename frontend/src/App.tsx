@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getProfile } from './api/client'
+import { FullScreenMessage } from './components/FullScreenMessage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { WorkoutPage } from './pages/WorkoutPage'
@@ -31,17 +32,19 @@ function App() {
 
   if (profile.isPending) {
     return (
-      <main className="mx-auto min-h-dvh max-w-md px-4 pt-10">
-        <p className="mt-20 animate-pulse text-center text-muted">Loading...</p>
-      </main>
+      <FullScreenMessage>
+        <p>Loading...</p>
+      </FullScreenMessage>
     )
   }
 
   if (profile.error) {
     return (
-      <main className="mx-auto min-h-dvh max-w-md px-4 pt-10">
-        <p className="mt-20 text-center text-danger">{profile.error.message}</p>
-      </main>
+      <FullScreenMessage>
+        <p role="alert" className="g-error">
+          {profile.error.message}
+        </p>
+      </FullScreenMessage>
     )
   }
 

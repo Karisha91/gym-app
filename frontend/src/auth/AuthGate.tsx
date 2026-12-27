@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getMe, logout } from '../api/client'
 import type { Me } from '../api/types'
+import { Button } from '../components/Button'
+import { FullScreenMessage } from '../components/FullScreenMessage'
 import { SignInPage } from '../pages/SignInPage'
 import { WelcomePage } from '../pages/WelcomePage'
 import { AuthContext } from './AuthContext'
@@ -14,14 +16,6 @@ type SignedOutView = 'welcome' | 'sign-in' | 'sign-in-failed'
 function firstSignedOutView(): SignedOutView {
   const login = new URLSearchParams(window.location.search).get('login')
   return login === 'failed' ? 'sign-in-failed' : 'welcome'
-}
-
-function FullScreenMessage({ children }: { children: ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
-      {children}
-    </main>
-  )
 }
 
 export function AuthGate({ children }: { children: ReactNode }) {
@@ -42,20 +36,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
     if (meQuery.isError) {
       return (
         <FullScreenMessage>
-          <p>{meQuery.error.message}</p>
-          <button
-            type="button"
-            onClick={() => meQuery.refetch()}
-            className="rounded-xl bg-white px-4 py-2 font-medium text-zinc-900"
-          >
+          <p role="alert" className="g-error">
+            {meQuery.error.message}
+          </p>
+          <Button variant="primary" onClick={() => meQuery.refetch()}>
             Try again
-          </button>
+          </Button>
         </FullScreenMessage>
       )
     }
     return (
       <FullScreenMessage>
-        <p className="opacity-70">Loading...</p>
+        <p>Loading...</p>
       </FullScreenMessage>
     )
   }

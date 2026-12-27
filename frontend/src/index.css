@@ -3,7 +3,6 @@
 
 @theme {
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
 
   /* The page, and the dark wells inside a card. */
   --color-bg: #0a0a09;
