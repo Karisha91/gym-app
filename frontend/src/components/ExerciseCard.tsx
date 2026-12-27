@@ -1,8 +1,9 @@
-import { useId, useState } from 'react'
+import { memo, useEffect, useId, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { logSets } from '../api/client'
 import type { LoggedSet } from '../api/types'
 import { Button } from './Button'
+import { ExerciseRow } from './ExerciseRow'
 import { Icon } from './Icon'
 import { SetRow } from './SetRow'
 import { StatTile } from './StatTile'
@@ -22,6 +23,9 @@ type ExerciseCardProps = {
   why: string | null
   instructions: string
   loggedSets: LoggedSet[]
+  isOpen: boolean
+  onOpen: (slotId: number) => void
+  onSetsDoneChange: (slotId: number, setsDone: number) => void
   onSetCompleted: () => void
 }
 
@@ -39,7 +43,10 @@ function formatReps(min: number, max: number) {
   return min === max ? `${min}` : `${min}–${max}`
 }
 
-export function ExerciseCard({
+// A closed exercise is this same component, drawn as a row. It stays mounted, so its ticked sets,
+// edited weights and a failed save are still there when it opens again.
+// memo: the rest timer renders the page four times a second, and the cards don't change then.
+export const ExerciseCard = memo(function ExerciseCard({
   workoutId,
   slotId,
   position,
@@ -53,6 +60,9 @@ export function ExerciseCard({
   why,
   instructions,
   loggedSets,
+  isOpen,
+  onOpen,
+  onSetsDoneChange,
   onSetCompleted,
 }: ExerciseCardProps) {
   const showWeight = equipment !== 'BODYWEIGHT'
@@ -80,6 +90,19 @@ export function ExerciseCard({
     scope: { id: `log-sets-${slotId}` },
     mutationFn: (doneSets: LoggedSet[]) => logSets(workoutId, slotId, doneSets),
   })
+
+  // After the user opens this exercise, show its top and move focus to its heading.
+  // Not on the first render, because then the page opened it.
+  const cardRef = useRef<HTMLElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const wasOpen = useRef(isOpen)
+  useEffect(() => {
+    if (isOpen && !wasOpen.current) {
+      cardRef.current?.scrollIntoView()
+      headingRef.current?.focus({ preventScroll: true })
+    }
+    wasOpen.current = isOpen
+  }, [isOpen])
 
   function updateSet(index: number, changes: Partial<SetDraft>) {
     setSetDrafts((current) =>
@@ -114,17 +137,36 @@ export function ExerciseCard({
 
     // Also send an empty list, so the backend removes the last unticked set.
     save.mutate(doneSets)
+    onSetsDoneChange(slotId, doneSets.length)
 
     if (completing) {
       onSetCompleted()
     }
   }
 
+  const reps = formatReps(minReps, maxReps)
+
+  if (!isOpen) {
+    return (
+      <ExerciseRow
+        position={position}
+        name={name}
+        scheme={`${sets} × ${reps}`}
+        setsDone={setDrafts.filter((set) => set.done).length}
+        setsTotal={sets}
+        saveFailed={save.isError}
+        onClick={() => onOpen(slotId)}
+      />
+    )
+  }
+
   return (
-    <article className="g-card">
+    <article ref={cardRef} className="g-card">
       <header className="g-card-head">
         <span className="g-position">{position}</span>
-        <h2 className="g-title">{name}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className="g-title">
+          {name}
+        </h2>
       </header>
 
       <div className="g-tags">
@@ -138,7 +180,7 @@ export function ExerciseCard({
         ) : (
           <StatTile label="Target" value={showWeight ? 'Pick your weight' : 'Bodyweight'} />
         )}
-        <StatTile label="Sets × reps" value={sets} unit={`× ${formatReps(minReps, maxReps)}`} />
+        <StatTile label="Sets × reps" value={sets} unit={`× ${reps}`} />
       </div>
 
       {why && <p className="g-why">{why}</p>}
@@ -186,4 +228,4 @@ export function ExerciseCard({
       </div>
     </article>
   )
-}
+})

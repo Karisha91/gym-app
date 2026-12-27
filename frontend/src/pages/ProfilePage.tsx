@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiRequestError, updateProfile } from '../api/client'
 import type { Goal, Profile, SelectableEquipment, SessionMinutes } from '../api/types'
 import { DeleteAccount } from '../components/DeleteAccount'
+import { SignOutButton } from '../components/SignOutButton'
 import { DAYS, EQUIPMENT, GOALS, SESSION_MINUTES, formatWeeklyTime } from '../profile/options'
 import { PrivacyPage } from './PrivacyPage'
 
@@ -187,6 +188,7 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
           >
             Privacy
           </button>
+          <SignOutButton errorAlign="left" />
           <DeleteAccount />
         </div>
       </section>

@@ -38,6 +38,9 @@ function renderCard(overrides: Partial<ComponentProps<typeof ExerciseCard>> = {}
         why="A good fit for your goal."
         instructions="Hold one dumbbell close to your chest."
         loggedSets={[]}
+        isOpen
+        onOpen={vi.fn()}
+        onSetsDoneChange={vi.fn()}
         onSetCompleted={onSetCompleted}
         {...overrides}
       />

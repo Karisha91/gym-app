@@ -3,6 +3,8 @@
 /* The lifted surface: a card is a little lighter at its lower edge. */
 .g-card {
   position: relative;
+  /* The space above a card after it is opened and scrolled into view. */
+  scroll-margin-top: --spacing(4);
   padding: --spacing(5) --spacing(4) --spacing(3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -34,6 +36,9 @@
 .g-btn,
 .g-tick,
 .g-howto,
+.g-row,
+.g-tab,
+.g-nav-action,
 .g-stepper button {
   &:active:not(:disabled) {
     scale: 0.98;
@@ -83,6 +88,11 @@
   border: 1px solid var(--color-bg);
   border-radius: var(--radius-md);
   background: var(--color-bg);
+
+  /* So that "102.5 kg" stays on one line on a small phone. */
+  @media (width < 380px) {
+    padding-inline: --spacing(3);
+  }
 }
 .g-stat-label {
   font-size: 14px;
@@ -280,5 +290,214 @@
   p {
     font-size: 15px;
     line-height: 22px;
+  }
+}
+
+.g-page-title {
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 750;
+  font-stretch: 116%;
+  letter-spacing: -0.02em;
+}
+
+.g-section {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+
+  h2 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    font-stretch: 106%;
+  }
+}
+
+/* The lime card at the top of the workout page. */
+.g-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: --spacing(4);
+  padding: --spacing(5);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+
+  .g-title {
+    font-size: 24px;
+    line-height: 28px;
+  }
+}
+.g-session-text {
+  margin-top: --spacing(2);
+  color: var(--color-accent-ink-soft);
+  font-size: 15px;
+  line-height: 21px;
+}
+.g-ring {
+  position: relative;
+  flex: none;
+  width: 116px;
+  height: 116px;
+
+  circle {
+    fill: none;
+    stroke-width: 10;
+  }
+  p {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 3px;
+  }
+  .g-num {
+    font-size: 28px;
+  }
+}
+.g-ring-track {
+  stroke: var(--color-accent-deep);
+}
+.g-ring-done {
+  stroke: var(--color-accent-ink);
+}
+.g-ring-total {
+  color: var(--color-accent-ink-soft);
+  font-size: 12px;
+  line-height: 14px;
+}
+
+/* A closed exercise. */
+.g-row {
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+  width: 100%;
+  min-height: 68px;
+  padding: --spacing(3) --spacing(4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(var(--color-surface), var(--color-surface-raised));
+  text-align: start;
+
+  > svg {
+    color: var(--color-muted);
+  }
+}
+.g-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.g-row-name {
+  font-weight: 600;
+  line-height: 22px;
+}
+.g-row-scheme,
+.g-row-status {
+  color: var(--color-soft);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.g-row-status {
+  white-space: nowrap;
+}
+.g-row-done {
+  .g-position {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .g-row-status {
+    color: var(--color-accent);
+  }
+}
+.g-row .g-error {
+  color: var(--color-danger);
+}
+
+.g-rest {
+  padding: --spacing(3) --spacing(4) --spacing(4);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+}
+.g-rest-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.g-rest-label {
+  color: var(--color-soft);
+  font-size: 14px;
+  line-height: 18px;
+}
+.g-rest-time {
+  color: var(--color-accent);
+  font-size: 34px;
+}
+.g-rest-track {
+  height: 6px;
+  margin-top: --spacing(3);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+
+  div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent);
+  }
+}
+
+.g-nav {
+  display: flex;
+  align-items: center;
+  gap: --spacing(2);
+  padding: --spacing(2) --spacing(3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+
+  /* Room for 44 px buttons on the smallest phones. */
+  @media (width < 340px) {
+    padding-inline: --spacing(2);
+  }
+}
+.g-tab {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-height: 52px;
+  border-radius: var(--radius-pill);
+  color: var(--color-soft);
+  font-size: 12px;
+  line-height: 14px;
+
+  &[aria-current='page'] {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+}
+.g-nav-action {
+  display: flex;
+  align-items: center;
+  gap: --spacing(2);
+  min-height: 52px;
+  padding: 0 --spacing(5) 0 --spacing(4);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+  white-space: nowrap;
+
+  /* Dark with light text. Fading the lime would make the label hard to read. */
+  &:disabled {
+    background: var(--color-border);
+    color: var(--color-soft);
   }
 }
