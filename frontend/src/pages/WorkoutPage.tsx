@@ -1,23 +1,17 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { generateWorkout, getLatestWorkout } from '../api/client'
 import { LATEST_WORKOUT_KEY } from '../api/queryKeys'
 import type { Workout } from '../api/types'
-import { ExerciseCard } from '../components/ExerciseCard'
-import { SignOutButton } from '../components/SignOutButton'
-import { SkippedSlotCard } from '../components/SkippedSlotCard'
+import { BottomNav } from '../components/BottomNav'
+import { RestTimer } from '../components/RestTimer'
+import { WorkoutSession } from '../components/WorkoutSession'
 import { useRestTimer } from '../hooks/useRestTimer'
 
 const REST_SECONDS = 90
 
 type WorkoutPageProps = {
   onEditProfile: () => void
-}
-
-function formatTime(totalSeconds: number) {
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = String(totalSeconds % 60).padStart(2, '0')
-  return `${minutes}:${seconds}`
 }
 
 function formatWorkoutDate(createdAt: string) {
@@ -43,11 +37,12 @@ function formatNextWorkoutTime(nextWorkoutAt: string) {
 
 export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
   const queryClient = useQueryClient()
-  const restTimer = useRestTimer()
+  const { secondsLeft, start, stop } = useRestTimer()
+  const startRest = useCallback(() => start(REST_SECONDS), [start])
 
   const latest = useQuery({ queryKey: LATEST_WORKOUT_KEY, queryFn: getLatestWorkout })
 
-  // True when the last tap on "Generate workout" gave back the workout we already had.
+  // True when the last tap on "New workout" gave back the workout we already had.
   const [gotSameWorkout, setGotSameWorkout] = useState(false)
 
   const generate = useMutation({
@@ -63,9 +58,6 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
   })
 
   const workout = latest.data ?? null
-  const slots = workout?.slots ?? []
-  const filledCount = slots.filter((slot) => slot.exercise).length
-  const exerciseLabel = filledCount === 1 ? 'exercise' : 'exercises'
 
   let dayLabel = 'Your plan'
   if (workout) {
@@ -73,124 +65,71 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 pb-64 pt-10">
-      <header className="mb-8">
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-sm font-medium uppercase tracking-widest text-accent">{dayLabel}</p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={onEditProfile}
-              className="flex h-11 shrink-0 items-center rounded-2xl border border-border bg-surface px-4 text-sm font-semibold transition active:scale-95"
-            >
-              Profile
-            </button>
-            <SignOutButton />
-          </div>
-        </div>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight">Full-body workout</h1>
-        <p className="mt-2 text-muted">
-          {workout ? `${filledCount} ${exerciseLabel}` : 'Built from your profile'}
-        </p>
+    // The space at the bottom fits the bar, the rest timer and a message together.
+    <main className="mx-auto min-h-dvh max-w-md px-4 pb-72 pt-8">
+      <header className="mb-6">
+        <p className="text-soft">{dayLabel}</p>
+        <h1 className="g-page-title mt-1">Your workout</h1>
       </header>
 
       {latest.isPending && (
-        <div className="flex flex-col gap-4" role="status">
+        <div className="flex flex-col gap-3" role="status">
           <span className="sr-only">Loading workout</span>
           {[0, 1].map((i) => (
-            <div key={i} aria-hidden="true" className="h-72 animate-pulse rounded-3xl bg-surface" />
+            <div
+              key={i}
+              aria-hidden="true"
+              className="h-40 rounded-lg bg-surface motion-safe:animate-pulse"
+            />
           ))}
         </div>
       )}
 
-      {latest.error && (
-        <p className="rounded-3xl border border-border p-8 text-center text-danger" role="alert">
+      {/* undefined: nothing was ever loaded. null: we know there is no workout yet.
+          If a later refresh fails, keep showing what we have. */}
+      {latest.data === undefined && latest.error && (
+        <p className="g-card g-error py-5 text-center" role="alert">
           {latest.error.message}
         </p>
       )}
 
-      {!workout && !latest.isPending && !latest.error && !generate.isPending && (
-        <div className="rounded-3xl border border-dashed border-border p-8 text-center text-muted">
-          No workout yet. Tap the button below to generate one.
-        </div>
+      {latest.data === null && !generate.isPending && (
+        <p className="g-card py-5 text-center text-soft">
+          No workout yet. Tap “New workout” to get one that fits your profile.
+        </p>
       )}
 
-      {workout && (
-        <div className="flex flex-col gap-4">
-          {workout.slots.map((slot, index) => {
-            if (!slot.exercise) {
-              return (
-                <SkippedSlotCard
-                  key={slot.id}
-                  position={index + 1}
-                  pattern={slot.pattern}
-                />
-              )
-            }
+      {/* The key makes React build a new session for a new workout. */}
+      {workout && <WorkoutSession key={workout.id} workout={workout} onSetCompleted={startRest} />}
 
-            return (
-              <ExerciseCard
-                key={slot.id}
-                workoutId={workout.id}
-                slotId={slot.id}
-                position={index + 1}
-                name={slot.exercise.name}
-                muscleGroup={slot.exercise.muscleGroup}
-                equipment={slot.exercise.equipment}
-                sets={slot.sets}
-                minReps={slot.minReps}
-                maxReps={slot.maxReps}
-                targetWeightKg={slot.targetWeightKg}
-                why={slot.why}
-                instructions={slot.exercise.instructions}
-                loggedSets={slot.loggedSets}
-                onSetCompleted={() => restTimer.start(REST_SECONDS)}
-              />
-            )
-          })}
-        </div>
-      )}
-
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 backdrop-blur">
-        <div className="mx-auto max-w-md px-4 pb-6 pt-4">
-          {restTimer.secondsLeft > 0 && (
-            <div className="mb-3 flex items-center justify-between rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
-              <div>
-                <p className="text-xs uppercase tracking-wider text-muted">Rest</p>
-                <p aria-live="off" className="text-3xl font-bold tabular-nums text-accent">
-                  {formatTime(restTimer.secondsLeft)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={restTimer.stop}
-                className="flex h-11 items-center rounded-2xl border border-border bg-surface px-5 font-semibold transition active:scale-95"
-              >
-                Skip
-              </button>
+      <div className="fixed inset-x-0 bottom-0 bg-bg">
+        <div className="mx-auto max-w-md px-4 pb-4 pt-3">
+          {secondsLeft > 0 && (
+            <div className="mb-3">
+              <RestTimer secondsLeft={secondsLeft} totalSeconds={REST_SECONDS} onSkip={stop} />
             </div>
           )}
 
-          <div role="status">
+          {/* Always in the page, so screen readers notice the message when it appears. */}
+          <div role="status" className="text-center text-sm text-soft">
             {gotSameWorkout && workout && (
-              <p className="mb-3 text-center text-sm text-soft">
+              <p className="mb-3">
                 This is still your current workout. <br />
-                You can get a new one from{' '}
-                {formatNextWorkoutTime(workout.nextWorkoutAt)}.
+                You can get a new one from {formatNextWorkoutTime(workout.nextWorkoutAt)}.
               </p>
             )}
           </div>
           {generate.error && (
-            <p className="mb-3 text-center text-sm text-danger">{generate.error.message}</p>
+            <p className="g-error mb-3 text-center text-sm">{generate.error.message}</p>
           )}
-          <button
-            type="button"
-            onClick={() => generate.mutate()}
+
+          <BottomNav
+            onWorkout={() => window.scrollTo(0, 0)}
+            onNewWorkout={() => generate.mutate()}
+            onProfile={onEditProfile}
+            isGenerating={generate.isPending}
             disabled={generate.isPending || latest.isPending}
-            className="block w-full rounded-2xl bg-accent py-4 text-lg font-semibold text-accent-ink shadow-lg shadow-accent/20 transition active:scale-[0.98] disabled:opacity-60"
-          >
-            {generate.isPending ? 'Generating…' : 'Generate workout'}
-          </button>
+          />
         </div>
       </div>
     </main>

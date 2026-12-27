@@ -1,0 +1,694 @@
+/* Styles shared by the design's components. Colours and radii come from the theme in index.css. */
+
+/* The lifted surface: a card is a little lighter at its lower edge. */
+.g-card {
+  position: relative;
+  /* The space above a card after it is opened and scrolled into view. */
+  scroll-margin-top: --spacing(4);
+  padding: --spacing(5) --spacing(4) --spacing(3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--color-surface), var(--color-surface-raised));
+}
+
+.g-title {
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  font-stretch: 106%;
+  letter-spacing: -0.01em;
+}
+
+/* Numbers: wide, and every digit equally wide, so they don't jump when they change. */
+.g-num {
+  font-weight: 650;
+  font-stretch: 108%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.g-error {
+  color: var(--color-danger);
+}
+
+/* Every button shrinks a little while it is pressed. */
+.g-btn,
+.g-tick,
+.g-howto,
+.g-row,
+.g-tab,
+.g-nav-action,
+.g-back,
+.g-option,
+.g-number,
+.g-chip,
+.g-stepper button {
+  &:active:not(:disabled) {
+    scale: 0.98;
+  }
+}
+
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 --spacing(5);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.g-btn-primary {
+  width: 100%;
+  min-height: 56px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 18px;
+}
+.g-btn-secondary,
+.g-btn-danger-text {
+  border: 1px solid var(--color-control);
+  background: var(--color-surface-raised);
+}
+.g-btn-danger-text {
+  color: var(--color-danger);
+}
+.g-btn-danger {
+  background: var(--color-danger);
+  color: var(--color-danger-ink);
+}
+/* Only text, for the second choice under a primary button. */
+.g-btn-quiet {
+  width: 100%;
+}
+/* Dark with light text. Fading the colour would make the label hard to read. */
+.g-btn:disabled {
+  background: var(--color-border);
+  color: var(--color-soft);
+}
+
+.g-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+
+  &:disabled {
+    color: var(--color-muted);
+  }
+}
+
+.g-tag {
+  padding: 3px --spacing(3);
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  color: var(--color-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.g-position {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.g-stat {
+  min-width: 0;
+  padding: --spacing(3) --spacing(4) --spacing(4);
+  border: 1px solid var(--color-bg);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+
+  /* So that "102.5 kg" stays on one line on a small phone. */
+  @media (width < 380px) {
+    padding-inline: --spacing(3);
+  }
+}
+.g-stat-label {
+  font-size: 14px;
+  line-height: 28px;
+  color: var(--color-soft);
+}
+.g-stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-height: 34px;
+  margin-top: --spacing(1);
+}
+.g-stat-value {
+  font-size: 32px;
+  line-height: 34px;
+}
+.g-stat-unit {
+  color: var(--color-soft);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.g-stat-phrase {
+  align-self: center;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.g-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: --spacing(1);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+  }
+  button:disabled {
+    opacity: 0.45;
+  }
+}
+.g-stepper-value {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 21px;
+}
+.g-stepper-unit {
+  color: var(--color-soft);
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.g-set {
+  padding: --spacing(3) 0;
+  border-top: 1px solid var(--color-border);
+}
+.g-set-head {
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+}
+.g-set-name {
+  flex: 1;
+  color: var(--color-soft);
+  font-weight: 500;
+}
+.g-set-result {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* The weight gets more room than the reps: 102.5 is longer than 12. */
+.g-set-inputs {
+  display: grid;
+  gap: --spacing(2);
+  margin-top: --spacing(2);
+
+  @media (width >= 360px) {
+    &:has(> :nth-child(2)) {
+      grid-template-columns: 1.25fr 1fr;
+    }
+  }
+}
+.g-set-hint {
+  margin-top: --spacing(2);
+  color: var(--color-accent);
+  font-size: 14px;
+  text-align: center;
+}
+.g-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-control);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}
+
+.g-card-head {
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+}
+.g-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: --spacing(2);
+  margin-top: --spacing(3);
+}
+.g-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: --spacing(2);
+  margin-top: --spacing(4);
+}
+.g-why {
+  margin-top: --spacing(4);
+}
+.g-why,
+.g-instructions {
+  color: var(--color-soft);
+  font-size: 15px;
+  line-height: 22px;
+}
+.g-instructions {
+  padding-bottom: --spacing(4);
+}
+.g-howto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  margin: --spacing(2) 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font-weight: 600;
+
+  &[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+}
+/* In the empty strip under the last set, so the page doesn't move while a set is saved. */
+.g-saving {
+  position: absolute;
+  inset: auto 0 2px;
+  color: var(--color-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.g-save-error {
+  display: grid;
+  justify-items: center;
+  gap: --spacing(2);
+  padding-bottom: --spacing(3);
+  font-size: 14px;
+  text-align: center;
+}
+
+.g-skipped {
+  display: flex;
+  gap: --spacing(3);
+  padding: --spacing(4);
+  border: 1px dashed var(--color-control);
+  border-radius: var(--radius-lg);
+  color: var(--color-soft);
+
+  .g-position {
+    background: var(--color-surface-raised);
+    color: var(--color-soft);
+  }
+  .g-title {
+    font-size: 17px;
+    line-height: 32px;
+  }
+  p {
+    font-size: 15px;
+    line-height: 22px;
+  }
+}
+
+.g-page-title {
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 750;
+  font-stretch: 116%;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.g-section {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+
+  h2 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    font-stretch: 106%;
+  }
+  p {
+    color: var(--color-soft);
+    font-size: 14px;
+    line-height: 20px;
+    /* A long email address breaks instead of making the page wider. */
+    overflow-wrap: anywhere;
+  }
+}
+
+/* One choice out of a few, with a short explanation. */
+.g-option {
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+  width: 100%;
+  padding: --spacing(4) --spacing(5);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--color-surface), var(--color-surface-raised));
+  text-align: start;
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+
+    .g-option-mark {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+  }
+}
+.g-option-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.g-option-desc,
+.g-option-detail {
+  color: var(--color-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.g-option-detail {
+  white-space: nowrap;
+}
+.g-option-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--color-control);
+  border-radius: var(--radius-pill);
+}
+
+.g-numbers {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: --spacing(2);
+}
+.g-number {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 64px;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+
+  .g-num {
+    font-size: 22px;
+    line-height: 26px;
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+
+    .g-number-unit {
+      color: var(--color-accent-ink-soft);
+    }
+  }
+}
+.g-number-unit {
+  color: var(--color-soft);
+  font-size: 13px;
+  line-height: 16px;
+}
+/* Two by two, with large numbers. */
+.g-numbers-large {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+  gap: --spacing(3);
+
+  .g-number {
+    gap: --spacing(1);
+    min-height: 136px;
+    border-radius: var(--radius-lg);
+  }
+  .g-num {
+    font-size: 56px;
+    line-height: 60px;
+  }
+  .g-number-unit {
+    font-size: 15px;
+    line-height: 20px;
+  }
+}
+
+.g-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(2);
+  min-height: 44px;
+  padding: 0 --spacing(4);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-soft);
+  font-weight: 500;
+  white-space: nowrap;
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-weight: 600;
+  }
+}
+
+/* The question before the account is deleted. */
+.g-confirm {
+  padding: --spacing(5);
+  border-color: var(--color-danger);
+
+  p {
+    margin-top: --spacing(2);
+    font-size: 15px;
+    line-height: 22px;
+  }
+  /* Cancel gets focus and scrolls into view. This is the same as the space under the profile
+     page (pb-40), so it stops where "Delete my account" was, above the save bar. */
+  .g-btn {
+    scroll-margin-bottom: --spacing(40);
+  }
+}
+
+/* The lime card at the top of the workout page. */
+.g-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: --spacing(4);
+  padding: --spacing(5);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+
+  .g-title {
+    font-size: 24px;
+    line-height: 28px;
+  }
+}
+.g-session-text {
+  margin-top: --spacing(2);
+  color: var(--color-accent-ink-soft);
+  font-size: 15px;
+  line-height: 21px;
+}
+.g-ring {
+  position: relative;
+  flex: none;
+  width: 116px;
+  height: 116px;
+
+  circle {
+    fill: none;
+    stroke-width: 10;
+  }
+  p {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 3px;
+  }
+  .g-num {
+    font-size: 28px;
+  }
+}
+.g-ring-track {
+  stroke: var(--color-accent-deep);
+}
+.g-ring-done {
+  stroke: var(--color-accent-ink);
+}
+.g-ring-total {
+  color: var(--color-accent-ink-soft);
+  font-size: 12px;
+  line-height: 14px;
+}
+
+/* A closed exercise. */
+.g-row {
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+  width: 100%;
+  min-height: 68px;
+  padding: --spacing(3) --spacing(4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(var(--color-surface), var(--color-surface-raised));
+  text-align: start;
+
+  > svg {
+    color: var(--color-muted);
+  }
+}
+.g-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.g-row-name {
+  font-weight: 600;
+  line-height: 22px;
+}
+.g-row-scheme,
+.g-row-status {
+  color: var(--color-soft);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.g-row-status {
+  white-space: nowrap;
+}
+.g-row-done {
+  .g-position {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .g-row-status {
+    color: var(--color-accent);
+  }
+}
+.g-row .g-error {
+  color: var(--color-danger);
+}
+
+.g-rest {
+  padding: --spacing(3) --spacing(4) --spacing(4);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+}
+.g-rest-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.g-rest-label {
+  color: var(--color-soft);
+  font-size: 14px;
+  line-height: 18px;
+}
+.g-rest-time {
+  color: var(--color-accent);
+  font-size: 34px;
+}
+.g-rest-track {
+  height: 6px;
+  margin-top: --spacing(3);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+
+  div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent);
+  }
+}
+
+.g-nav {
+  display: flex;
+  align-items: center;
+  gap: --spacing(2);
+  padding: --spacing(2) --spacing(3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+
+  /* Room for 44 px buttons on the smallest phones. */
+  @media (width < 340px) {
+    padding-inline: --spacing(2);
+  }
+}
+.g-tab {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-height: 52px;
+  border-radius: var(--radius-pill);
+  color: var(--color-soft);
+  font-size: 12px;
+  line-height: 14px;
+
+  &[aria-current='page'] {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+}
+.g-nav-action {
+  display: flex;
+  align-items: center;
+  gap: --spacing(2);
+  min-height: 52px;
+  padding: 0 --spacing(5) 0 --spacing(4);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+  white-space: nowrap;
+
+  /* Dark with light text. Fading the lime would make the label hard to read. */
+  &:disabled {
+    background: var(--color-border);
+    color: var(--color-soft);
+  }
+}

@@ -15,16 +15,16 @@ export function Barbell({ animate }: { animate: boolean }) {
   }
 
   return (
-    // On a short screen the height limit makes the barbell smaller, and
-    // xMinYMid keeps the bar attached to the left edge.
+    // The rest of the sign-in page, with its error message, needs 29.5rem. The barbell gets what
+    // is left, between 6rem and 44% of the screen. Only the screen decides, so it has the same
+    // size on both pages. xMinYMid keeps the bar attached to the left edge.
     <svg
       aria-hidden="true"
       viewBox="0 0 390 400"
       preserveAspectRatio="xMinYMid"
-      className="fade-bar-end pointer-events-none block max-h-[48svh] w-full shrink-0"
+      className="fade-bar-end pointer-events-none block max-h-[clamp(6rem,100svh-29.5rem,44svh)] w-full shrink-0"
     >
       <BarbellDefs id={id} />
-      <ellipse cx="180" cy="200" rx="195" ry="198" fill={`url(#${id}-glow)`} />
 
       {/* Grip, sleeve and the collar between them */}
       <Steel id={id} x={0} y={192.5} width={84} height={15} />
@@ -35,7 +35,7 @@ export function Barbell({ animate }: { animate: boolean }) {
       <Steel id={id} x={87} y={182} width={13} height={36} rx={2} rim />
 
       <g {...slideIn(0.1)}>
-        <Plate id={id} color="green" x={102} centerY={200} width={52} height={328} />
+        <Plate id={id} color="lime" x={102} centerY={200} width={52} height={328} />
       </g>
       <g {...slideIn(0.28)}>
         <Plate id={id} color="deep" x={156} centerY={200} width={44} height={264} />

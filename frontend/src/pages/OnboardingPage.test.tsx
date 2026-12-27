@@ -25,7 +25,7 @@ vi.mock('../api/client', async (importActual) => ({
 const signOut = vi.fn()
 
 // Renders the whole App, so the tests also cover the switch to the workout page.
-async function openSetup() {
+async function openSetup(signOutError: string | null = null) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -36,7 +36,7 @@ async function openSetup() {
           email: 'test@example.com',
           signOut,
           isSigningOut: false,
-          signOutError: null,
+          signOutError,
           showSignedOut: vi.fn(),
         }}
       >
@@ -98,6 +98,9 @@ describe('OnboardingPage', () => {
     const user = await openSetup()
 
     expect(button('Pick a goal to continue')).toBeDisabled()
+    for (const goal of [/^Strength/, /^Muscle/, /^Fat loss/]) {
+      expect(button(goal)).toHaveAttribute('aria-pressed', 'false')
+    }
 
     await user.click(button(/^Strength/))
     await user.click(button('Continue'))
@@ -116,6 +119,15 @@ describe('OnboardingPage', () => {
     await user.click(button('Continue'))
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
     expect(button('Back')).toBeInTheDocument()
+  })
+
+  it('says on step 1 that signing out failed', async () => {
+    const user = await openSetup("Can't reach the server.")
+    expect(screen.getByRole('alert')).toHaveTextContent("Can't reach the server.")
+
+    await user.click(button(/^Muscle/))
+    await user.click(button('Continue'))
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('keeps the answers when going back', async () => {
@@ -145,6 +157,7 @@ describe('OnboardingPage', () => {
     expect(screen.getByTestId('clamp')).toHaveClass('opacity-0')
     expect(screen.getByRole('img', { name: 'Step 1 of 4' })).toBeInTheDocument()
 
+    expect(button('Done')).toBeEnabled()
     await user.click(button(/^Strength/))
     await user.click(button(exit))
 

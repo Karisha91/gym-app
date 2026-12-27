@@ -1,19 +1,38 @@
 @import "tailwindcss";
+@import "./components/components.css" layer(components);
 
 @theme {
-  /* Headings on the welcome, sign-in and setup pages. */
-  --font-heading: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-bg: #0b0d10;
-  --color-surface: #14181d;
-  --color-border: #262c34;
-  --color-text: #e8ecf1;
-  --color-muted: #8b95a1;
-  /* Lighter than muted. Used on the welcome, sign-in and setup pages. */
-  --color-soft: #a3adb8;
-  --color-accent: #34d399;
-  --color-accent-ink: #04130d;
-  --color-danger: #f87171;
+  /* The page, and the dark wells inside a card. */
+  --color-bg: #0a0a09;
+  /* A card goes from surface at the top to surface-raised at the bottom. */
+  --color-surface: #161615;
+  --color-surface-raised: #242422;
+  /* Lines that only separate. */
+  --color-border: #383835;
+  /* The edge of anything you can tap or tick. */
+  --color-control: #7b7b74;
+
+  --color-text: #f4f5ef;
+  --color-soft: #bdbeb4;
+  --color-muted: #96978d;
+
+  /* Lime means "act" or "done". Nothing else is lime. */
+  --color-accent: #c5e320;
+  --color-accent-ink: #14170a;
+  --color-accent-ink-soft: #3f4a0b;
+  --color-accent-deep: #93a91a;
+  --color-accent-soft: #272d0d;
+
+  --color-danger: #ff8f7a;
+  --color-danger-ink: #2a0a04;
+  --color-focus: #ffffff;
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
 
   /* Barbell plates slide onto the bar from the right. */
   --animate-plate-load: plate-load 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -62,15 +81,19 @@
   }
 }
 
-body {
-  background-color: var(--color-bg);
-  background-image: radial-gradient(
-    60rem 30rem at 50% -10%,
-    rgb(52 211 153 / 0.12),
-    transparent 60%
-  );
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  color: var(--color-text);
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }

@@ -13,7 +13,7 @@ export function BarbellLayout({ top, animateBarbell, children }: BarbellLayoutPr
   return (
     <div className="bg-bg">
       <main className="mx-auto flex min-h-dvh max-w-md flex-col">
-        <div className="h-11 shrink-0 px-6 pt-5">{top}</div>
+        <div className="h-16 shrink-0 px-4 pt-5">{top}</div>
         <Barbell animate={animateBarbell} />
         {children}
       </main>

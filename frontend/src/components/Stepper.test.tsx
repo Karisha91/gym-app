@@ -24,7 +24,7 @@ describe('Stepper', () => {
   it('shows the label, the value and the unit', () => {
     renderStepper()
 
-    expect(screen.getByText('Weight')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Weight' })).toBeInTheDocument()
     expect(screen.getByText('20')).toBeInTheDocument()
     expect(screen.getByText('kg')).toBeInTheDocument()
   })

@@ -34,19 +34,19 @@ export function SetupSummary({ answers, disabled, onEdit }: SetupSummaryProps) {
   ]
 
   return (
-    <div className="mt-[30px] divide-y divide-border rounded-[20px] border border-border bg-surface px-5">
+    <div className="g-card divide-y divide-border py-0">
       {rows.map((row) => (
-        <div key={row.step} className="flex min-h-[84px] items-center justify-between gap-3 py-4">
-          <div className="flex flex-col gap-1">
-            <span className="text-sm leading-tight text-soft">{row.name}</span>
-            <span className="text-lg font-bold leading-tight">{row.value}</span>
+        <div key={row.step} className="flex min-h-20 items-center justify-between gap-3 py-3">
+          <div className="grid">
+            <span className="text-sm text-soft">{row.name}</span>
+            <span className="g-title">{row.value}</span>
           </div>
           <button
             type="button"
             aria-label={`Edit ${row.name.toLowerCase()}`}
             onClick={() => onEdit(row.step)}
             disabled={disabled}
-            className="h-11 min-w-11 shrink-0 rounded-xl px-2 text-[15px] font-semibold text-accent focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
+            className="h-11 min-w-11 shrink-0 rounded-sm px-2 font-semibold text-accent disabled:text-muted"
           >
             Edit
           </button>

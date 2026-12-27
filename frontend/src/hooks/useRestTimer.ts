@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export function useRestTimer() {
   const [endTime, setEndTime] = useState<number | null>(null)
@@ -20,11 +20,12 @@ export function useRestTimer() {
     return () => clearInterval(interval)
   }, [endTime])
 
-  const start = (seconds: number) => {
+  // useCallback: the same function on every tick, so components that get it can use memo.
+  const start = useCallback((seconds: number) => {
     const current = Date.now()
     setEndTime(current + seconds * 1000)
     setNow(current)
-  }
+  }, [])
 
   const stop = () => {
     setEndTime(null)

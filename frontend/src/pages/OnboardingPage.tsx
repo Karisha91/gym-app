@@ -3,7 +3,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiRequestError, generateWorkout, updateProfile } from '../api/client'
 import { LATEST_WORKOUT_KEY } from '../api/queryKeys'
 import type { Profile } from '../api/types'
+import { useAuth } from '../auth/AuthContext'
 import { BackButton } from '../components/BackButton'
+import { Button } from '../components/Button'
 import { SetupBarbell } from '../components/SetupBarbell'
 import { SignOutButton } from '../components/SignOutButton'
 import { DaysStep, EquipmentStep, GoalStep, LengthStep } from '../onboarding/SetupSteps'
@@ -45,6 +47,7 @@ export function OnboardingPage() {
   const [isEditing, setIsEditing] = useState(false)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
 
+  const { signOutError } = useAuth()
   const queryClient = useQueryClient()
   const firstWorkout = useMutation({
     mutationFn: loadFirstWorkout,
@@ -81,6 +84,7 @@ export function OnboardingPage() {
   }
 
   const isSummary = step === SUMMARY
+  const canSignOut = step === 1 && !isEditing
   const needsGoal = step === 1 && answers.goal === null
   const heading = HEADINGS[step - 1]
 
@@ -121,14 +125,20 @@ export function OnboardingPage() {
   return (
     <div className="bg-bg">
       <main className="mx-auto flex min-h-dvh max-w-md flex-col overflow-x-clip pt-5">
-        <header className="flex h-12 shrink-0 items-center justify-between px-5">
-          {step === 1 && !isEditing ? (
-            <SignOutButton errorAlign="left" />
+        <header className="flex h-12 shrink-0 items-center justify-between px-4">
+          {canSignOut ? (
+            <SignOutButton />
           ) : (
             <BackButton label="Back" onClick={handleBack} disabled={save.isPending} />
           )}
-          {!isSummary && <span className="text-sm font-semibold text-soft">{step} of 4</span>}
+          {!isSummary && <span className="text-soft">{step} of 4</span>}
         </header>
+        {/* In the normal page flow, so it moves the barbell down and covers nothing. */}
+        {canSignOut && signOutError && (
+          <p role="alert" className="g-error px-4 pt-1 text-sm">
+            {signOutError}
+          </p>
+        )}
 
         <div className="pointer-events-none -mb-1.5 -mt-6 shrink-0">
           <SetupBarbell
@@ -141,7 +151,7 @@ export function OnboardingPage() {
         {/* The key makes React build a new section per step, which restarts the animation. */}
         <section
           key={step}
-          className={`mt-5 px-5 ${
+          className={`mt-4 px-4 pb-3 ${
             direction === 'forward'
               ? 'motion-safe:animate-step-forward'
               : 'motion-safe:animate-step-back'
@@ -150,11 +160,11 @@ export function OnboardingPage() {
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="font-heading text-[32px] font-extrabold font-stretch-[116%] leading-[1.1] tracking-[-0.02em] outline-none"
+            className="g-page-title outline-none"
           >
             {heading.title}
           </h1>
-          <p className="mt-3 text-base leading-[1.45] text-soft">{heading.text}</p>
+          <p className="mb-7 mt-2 text-soft">{heading.text}</p>
 
           {step === 1 && <GoalStep goal={answers.goal} onChange={(goal) => change({ goal })} />}
           {step === 2 && (
@@ -186,25 +196,18 @@ export function OnboardingPage() {
         </section>
 
         {/* Sticky: on a short screen the options scroll and the button stays visible. */}
-        <div className="sticky bottom-0 mt-auto bg-bg px-5 pb-7 pt-2.5">
+        <div className="sticky bottom-0 mt-auto bg-bg px-4 pb-4 pt-3">
           {save.error && (
-            <div role="alert" className="mb-3 text-center text-sm text-danger">
+            <div role="alert" className="g-error mb-3 text-center text-sm">
               <p>{save.error.message}</p>
               {fieldErrors.map((message) => (
                 <p key={message}>{message}</p>
               ))}
             </div>
           )}
-          <button
-            type="button"
-            onClick={handleNext}
-            disabled={needsGoal || save.isPending}
-            className={`h-[58px] w-full rounded-2xl text-lg font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98] ${
-              needsGoal ? 'bg-border text-soft' : 'bg-accent text-accent-ink disabled:opacity-60'
-            }`}
-          >
+          <Button variant="primary" onClick={handleNext} disabled={needsGoal || save.isPending}>
             {buttonText}
-          </button>
+          </Button>
         </div>
       </main>
     </div>

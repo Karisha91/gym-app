@@ -1,8 +1,13 @@
-import { useId, useState } from 'react'
+import { memo, useEffect, useId, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { logSets } from '../api/client'
 import type { LoggedSet } from '../api/types'
+import { Button } from './Button'
+import { ExerciseRow } from './ExerciseRow'
+import { Icon } from './Icon'
 import { SetRow } from './SetRow'
+import { StatTile } from './StatTile'
+import { Tag } from './Tag'
 
 type ExerciseCardProps = {
   workoutId: number
@@ -18,6 +23,9 @@ type ExerciseCardProps = {
   why: string | null
   instructions: string
   loggedSets: LoggedSet[]
+  isOpen: boolean
+  onOpen: (slotId: number) => void
+  onSetsDoneChange: (slotId: number, setsDone: number) => void
   onSetCompleted: () => void
 }
 
@@ -35,7 +43,10 @@ function formatReps(min: number, max: number) {
   return min === max ? `${min}` : `${min}–${max}`
 }
 
-export function ExerciseCard({
+// A closed exercise is this same component, drawn as a row. It stays mounted, so its ticked sets,
+// edited weights and a failed save are still there when it opens again.
+// memo: the rest timer renders the page four times a second, and the cards don't change then.
+export const ExerciseCard = memo(function ExerciseCard({
   workoutId,
   slotId,
   position,
@@ -49,6 +60,9 @@ export function ExerciseCard({
   why,
   instructions,
   loggedSets,
+  isOpen,
+  onOpen,
+  onSetsDoneChange,
   onSetCompleted,
 }: ExerciseCardProps) {
   const showWeight = equipment !== 'BODYWEIGHT'
@@ -76,6 +90,19 @@ export function ExerciseCard({
     scope: { id: `log-sets-${slotId}` },
     mutationFn: (doneSets: LoggedSet[]) => logSets(workoutId, slotId, doneSets),
   })
+
+  // After the user opens this exercise, show its top and move focus to its heading.
+  // Not on the first render, because then the page opened it.
+  const cardRef = useRef<HTMLElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const wasOpen = useRef(isOpen)
+  useEffect(() => {
+    if (isOpen && !wasOpen.current) {
+      cardRef.current?.scrollIntoView()
+      headingRef.current?.focus({ preventScroll: true })
+    }
+    wasOpen.current = isOpen
+  }, [isOpen])
 
   function updateSet(index: number, changes: Partial<SetDraft>) {
     setSetDrafts((current) =>
@@ -110,94 +137,69 @@ export function ExerciseCard({
 
     // Also send an empty list, so the backend removes the last unticked set.
     save.mutate(doneSets)
+    onSetsDoneChange(slotId, doneSets.length)
 
     if (completing) {
       onSetCompleted()
     }
   }
 
+  const reps = formatReps(minReps, maxReps)
+
+  if (!isOpen) {
+    return (
+      <ExerciseRow
+        position={position}
+        name={name}
+        scheme={`${sets} × ${reps}`}
+        setsDone={setDrafts.filter((set) => set.done).length}
+        setsTotal={sets}
+        saveFailed={save.isError}
+        onClick={() => onOpen(slotId)}
+      />
+    )
+  }
+
   return (
-    <article className="rounded-3xl border border-border bg-surface p-5 shadow-lg shadow-black/30">
-      <header className="flex items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent">
-          {position}
-        </span>
-        <h2 className="text-lg font-semibold leading-tight">{name}</h2>
+    <article ref={cardRef} className="g-card">
+      <header className="g-card-head">
+        <span className="g-position">{position}</span>
+        <h2 ref={headingRef} tabIndex={-1} className="g-title">
+          {name}
+        </h2>
       </header>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <span className="rounded-full border border-border px-3 py-1 text-xs text-muted">
-          {formatLabel(muscleGroup)}
-        </span>
-        <span className="rounded-full border border-border px-3 py-1 text-xs text-muted">
-          {formatLabel(equipment)}
-        </span>
+      <div className="g-tags">
+        <Tag>{formatLabel(muscleGroup)}</Tag>
+        <Tag>{formatLabel(equipment)}</Tag>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-bg p-4">
-          <p className="text-xs uppercase tracking-wider text-muted">Target</p>
-          {!showWeight || targetWeightKg === null ? (
-            <p className="mt-2 text-base font-medium text-muted">
-              {showWeight ? 'Pick your weight' : 'Bodyweight'}
-            </p>
-          ) : (
-            <p className="mt-1 flex items-baseline gap-1">
-              <span className="text-4xl font-bold tabular-nums text-accent">
-                {targetWeightKg}
-              </span>
-              <span className="text-muted">kg</span>
-            </p>
-          )}
-        </div>
-
-        <div className="rounded-2xl bg-bg p-4">
-          <p className="text-xs uppercase tracking-wider text-muted">Sets × reps</p>
-          <p className="mt-1 flex items-baseline gap-1">
-            <span className="text-4xl font-bold tabular-nums">{sets}</span>
-            <span className="text-xl text-muted tabular-nums">
-              × {formatReps(minReps, maxReps)}
-            </span>
-          </p>
-        </div>
+      <div className="g-stats">
+        {showWeight && targetWeightKg !== null ? (
+          <StatTile label="Target" value={targetWeightKg} unit="kg" />
+        ) : (
+          <StatTile label="Target" value={showWeight ? 'Pick your weight' : 'Bodyweight'} />
+        )}
+        <StatTile label="Sets × reps" value={sets} unit={`× ${reps}`} />
       </div>
 
-      {why && (
-        <p className="mt-5 border-l-2 border-accent/60 pl-3 text-sm leading-relaxed text-text/80">
-          {why}
-        </p>
-      )}
+      {why && <p className="g-why">{why}</p>}
 
       <button
         type="button"
         aria-expanded={showInstructions}
         aria-controls={instructionsId}
         onClick={() => setShowInstructions((open) => !open)}
-        className="mt-5 flex min-h-11 w-full items-center justify-between rounded-2xl border border-accent px-4 py-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]"
+        className="g-howto"
       >
         How to do it
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={`size-5 text-accent ${showInstructions ? 'rotate-180' : ''}`}
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <Icon name="chevron-down" />
       </button>
-      <p
-        id={instructionsId}
-        hidden={!showInstructions}
-        className="mt-3 px-1 text-sm leading-relaxed text-text/80"
-      >
+      <p id={instructionsId} hidden={!showInstructions} className="g-instructions">
         {instructions}
       </p>
 
-      <div className="mt-5 flex flex-col gap-2">
+      <div>
         {setDrafts.map((set, index) => (
           <SetRow
             key={index}
@@ -214,22 +216,16 @@ export function ExerciseCard({
         ))}
       </div>
 
-      <div aria-live="polite" className="mt-3 min-h-5 text-center text-xs">
-        {save.isPending && <p className="text-muted">Saving…</p>}
+      <div aria-live="polite">
+        {save.isPending && <p className="g-saving">Saving…</p>}
         {save.isError && (
-          <>
-            <p className="text-sm text-danger">Not saved. {save.error.message}</p>
-            <button
-              type="button"
-              // The last save has all ticked sets, so it also covers earlier failed ones.
-              onClick={() => save.mutate(save.variables)}
-              className="mt-2 h-11 rounded-2xl border border-border bg-bg px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-accent active:scale-95"
-            >
-              Try again
-            </button>
-          </>
+          <div className="g-save-error">
+            <p className="g-error">Not saved. {save.error.message}</p>
+            {/* The last save has all ticked sets, so it also covers earlier failed ones. */}
+            <Button onClick={() => save.mutate(save.variables)}>Try again</Button>
+          </div>
         )}
       </div>
     </article>
   )
-}
+})
