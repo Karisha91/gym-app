@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getMe, logout } from '../api/client'
 import type { Me } from '../api/types'
-import { Button } from '../components/Button'
+import { FullScreenError } from '../components/FullScreenError'
 import { FullScreenMessage } from '../components/FullScreenMessage'
 import { SignInPage } from '../pages/SignInPage'
 import { WelcomePage } from '../pages/WelcomePage'
@@ -35,14 +35,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (meQuery.data === undefined) {
     if (meQuery.isError) {
       return (
-        <FullScreenMessage>
-          <p role="alert" className="g-error">
-            {meQuery.error.message}
-          </p>
-          <Button variant="primary" onClick={() => meQuery.refetch()}>
-            Try again
-          </Button>
-        </FullScreenMessage>
+        <FullScreenError message={meQuery.error.message} onRetry={() => meQuery.refetch()} />
       )
     }
     return (

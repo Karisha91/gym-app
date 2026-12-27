@@ -50,14 +50,19 @@ function slot(id: number, name: string): WorkoutSlot {
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 
-async function openWorkout() {
+function openApp() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <AuthGate>
         <App />
       </AuthGate>
     </QueryClientProvider>,
   )
+}
+
+async function openWorkout() {
+  openApp()
   await screen.findByRole('heading', { name: 'Squat' })
 }
 
@@ -75,6 +80,20 @@ beforeEach(() => {
     createdAt: new Date().toISOString(),
     nextWorkoutAt: new Date().toISOString(),
     slots: [slot(1, 'Squat'), slot(2, 'Bench')],
+  })
+})
+
+describe('When the profile cannot load', () => {
+  it('shows the error, and "Try again" opens the workout', async () => {
+    vi.mocked(getProfile).mockRejectedValueOnce(new Error("The server isn't responding."))
+    openApp()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("The server isn't responding.")
+
+    await userEvent.click(button('Try again'))
+
+    expect(await screen.findByRole('heading', { name: 'Squat' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })
 

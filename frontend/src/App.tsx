@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getProfile } from './api/client'
+import { FullScreenError } from './components/FullScreenError'
 import { FullScreenMessage } from './components/FullScreenMessage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -39,13 +40,7 @@ function App() {
   }
 
   if (profile.error) {
-    return (
-      <FullScreenMessage>
-        <p role="alert" className="g-error">
-          {profile.error.message}
-        </p>
-      </FullScreenMessage>
-    )
+    return <FullScreenError message={profile.error.message} onRetry={() => profile.refetch()} />
   }
 
   // First run: no profile yet.
