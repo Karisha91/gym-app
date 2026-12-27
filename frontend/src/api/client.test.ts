@@ -51,6 +51,7 @@ function sentHeaders(callIndex = 0): Headers {
 const workout: Workout = {
   id: 1,
   createdAt: '2026-12-20T10:00:00Z',
+  nextWorkoutAt: '2026-12-20T16:00:00.000Z',
   slots: [],
 }
 

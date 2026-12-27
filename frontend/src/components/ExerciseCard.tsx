@@ -216,7 +216,19 @@ export function ExerciseCard({
 
       <div aria-live="polite" className="mt-3 min-h-5 text-center text-xs">
         {save.isPending && <p className="text-muted">Saving…</p>}
-        {save.error && <p className="text-danger">{save.error.message}</p>}
+        {save.isError && (
+          <>
+            <p className="text-sm text-danger">Not saved. {save.error.message}</p>
+            <button
+              type="button"
+              // The last save has all ticked sets, so it also covers earlier failed ones.
+              onClick={() => save.mutate(save.variables)}
+              className="mt-2 h-11 rounded-2xl border border-border bg-bg px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-accent active:scale-95"
+            >
+              Try again
+            </button>
+          </>
+        )}
       </div>
     </article>
   )
