@@ -9,10 +9,9 @@ import {
 // The wdth version has the width axis, which font-stretch needs.
 import '@fontsource-variable/archivo/wdth.css'
 import './index.css'
-import App from './App'
 import { ApiRequestError } from './api/client'
 import type { Me } from './api/types'
-import { AuthGate } from './auth/AuthGate'
+import { Root } from './Root'
 
 function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiRequestError && error.status === 401
@@ -43,9 +42,7 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthGate>
-        <App />
-      </AuthGate>
+      <Root />
     </QueryClientProvider>
   </StrictMode>,
 )

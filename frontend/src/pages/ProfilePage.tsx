@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiRequestError, updateProfile } from '../api/client'
 import type { Goal, Profile, SelectableEquipment, SessionMinutes } from '../api/types'
+import { DeleteAccount } from '../components/DeleteAccount'
 import { DAYS, EQUIPMENT, GOALS, SESSION_MINUTES, formatWeeklyTime } from '../profile/options'
+import { PrivacyPage } from './PrivacyPage'
 
 type ProfilePageProps = {
   initialProfile: Profile
@@ -19,6 +21,8 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
   const [equipment, setEquipment] = useState<SelectableEquipment[]>(
     initialProfile.equipment,
   )
+
+  const [showPrivacy, setShowPrivacy] = useState(false)
 
   const queryClient = useQueryClient()
 
@@ -50,6 +54,11 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
 
   const fieldErrors =
     save.error instanceof ApiRequestError ? Object.values(save.error.fieldErrors) : []
+
+  // Shown here instead of loading /privacy, so the rest timer and unsaved changes survive.
+  if (showPrivacy) {
+    return <PrivacyPage onBack={() => setShowPrivacy(false)} />
+  }
 
   return (
     <main className="mx-auto min-h-dvh max-w-md px-4 pb-40 pt-10">
@@ -165,6 +174,20 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
           <div className="col-span-2 rounded-2xl border-2 border-dashed border-border px-4 py-3 text-sm text-muted">
             Bodyweight · always included
           </div>
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-muted">Account</h2>
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => setShowPrivacy(true)}
+            className="h-11 w-full rounded-2xl border border-border bg-surface text-sm font-semibold transition active:scale-[0.98]"
+          >
+            Privacy
+          </button>
+          <DeleteAccount />
         </div>
       </section>
 

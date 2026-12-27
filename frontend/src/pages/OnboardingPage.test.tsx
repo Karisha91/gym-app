@@ -25,7 +25,13 @@ async function openSetup() {
   render(
     <QueryClientProvider client={queryClient}>
       <AuthContext.Provider
-        value={{ email: 'test@example.com', signOut, isSigningOut: false, signOutError: null }}
+        value={{
+          email: 'test@example.com',
+          signOut,
+          isSigningOut: false,
+          signOutError: null,
+          showSignedOut: vi.fn(),
+        }}
       >
         <App />
       </AuthContext.Provider>

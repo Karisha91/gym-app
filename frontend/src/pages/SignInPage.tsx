@@ -66,6 +66,12 @@ export function SignInPage({ loginFailed, onBack }: SignInPageProps) {
         <p className="mt-4 text-center text-sm leading-[1.45] text-soft">
           We only use your Google email to keep your workouts on your account.
         </p>
+        <a
+          href="/privacy"
+          className="mx-auto mt-1 flex h-11 w-fit items-center px-4 text-sm text-soft underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          Privacy
+        </a>
       </div>
     </BarbellLayout>
   )

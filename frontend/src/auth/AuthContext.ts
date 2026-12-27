@@ -5,6 +5,8 @@ export type Auth = {
   signOut: () => void
   isSigningOut: boolean
   signOutError: string | null
+  // Forgets the user's data in the browser and shows the welcome page.
+  showSignedOut: () => void
 }
 
 export const AuthContext = createContext<Auth | null>(null)

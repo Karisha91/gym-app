@@ -81,6 +81,14 @@ export async function logout(): Promise<void> {
   }
 }
 
+export async function deleteAccount(): Promise<void> {
+  const response = await request('/api/me', { method: 'DELETE' })
+
+  if (!response.ok) {
+    await throwApiError(response)
+  }
+}
+
 export async function generateWorkout(): Promise<Workout> {
   const response = await request('/api/workouts/generate', { method: 'POST' })
 
