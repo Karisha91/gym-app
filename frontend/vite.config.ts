@@ -41,7 +41,13 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/oauth2\//],
+        // These addresses belong to the backend. The offline setup must not answer them.
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/oauth2\//,
+          /^\/login\/oauth2\//,
+          /^\/actuator\//,
+        ],
       },
     }),
   ],

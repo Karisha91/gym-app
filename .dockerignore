@@ -1,0 +1,11 @@
+# Only what the Dockerfile needs. Secrets can't end up in the image this way.
+*
+!pom.xml
+!src/main
+!frontend
+frontend/node_modules
+frontend/dist
+**/.env
+**/.env.*
+**/*.local
+**/application-local.*
