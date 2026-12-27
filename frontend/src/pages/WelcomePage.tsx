@@ -28,6 +28,12 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
         >
           I already have an account
         </button>
+        <a
+          href="/privacy"
+          className="mx-auto mt-1 flex h-11 w-fit items-center px-4 text-sm text-soft underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          Privacy
+        </a>
       </div>
     </BarbellLayout>
   )

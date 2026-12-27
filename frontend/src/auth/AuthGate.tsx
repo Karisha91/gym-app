@@ -29,14 +29,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [signedOutView, setSignedOutView] = useState<SignedOutView>(firstSignedOutView)
   const meQuery = useQuery({ queryKey: ['me'], queryFn: getMe })
 
-  const signOutMutation = useMutation({
-    mutationFn: logout,
-    onSuccess: () => {
-      setSignedOutView('welcome')
-      queryClient.setQueryData<Me | null>(['me'], null)
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' })
-    },
-  })
+  function showSignedOut() {
+    setSignedOutView('welcome')
+    queryClient.setQueryData<Me | null>(['me'], null)
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' })
+  }
+
+  const signOutMutation = useMutation({ mutationFn: logout, onSuccess: showSignedOut })
 
 
   if (meQuery.data === undefined) {
@@ -80,6 +79,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         signOut: () => signOutMutation.mutate(),
         isSigningOut: signOutMutation.isPending,
         signOutError: signOutMutation.error?.message ?? null,
+        showSignedOut,
       }}
     >
       {children}
