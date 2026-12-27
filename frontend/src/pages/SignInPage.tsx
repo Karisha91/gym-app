@@ -35,40 +35,36 @@ export function SignInPage({ loginFailed, onBack }: SignInPageProps) {
       animateBarbell={false}
       top={<BackButton label="Back to welcome" onClick={onBack} />}
     >
-      <div className="mt-4 px-6">
-        <h1 className="font-heading text-[34px] font-extrabold font-stretch-[118%] leading-[1.08] tracking-[-0.02em]">
-          Keep every set you log.
-        </h1>
-        <p className="mt-3.5 text-[17px] leading-[1.45] text-soft">
+      <div className="mt-4 px-4">
+        <h1 className="g-page-title text-[34px] leading-[37px]">Keep every set you log.</h1>
+        <p className="mt-3 text-lg leading-7 text-soft">
           Sign in so your next workout can build on your last one.
         </p>
       </div>
 
       {/* Sticky: on a short screen the text scrolls and the button stays visible. */}
-      <div className="sticky bottom-0 mt-auto bg-bg px-6 pb-7 pt-3.5">
+      <div className="sticky bottom-0 mt-auto bg-bg px-4 pb-4 pt-3">
         {loginFailed && (
-          <p
-            role="alert"
-            className="mb-3.5 rounded-[14px] border border-red-500/40 bg-red-500/10 px-4 py-3.5 text-[15px] leading-[1.4] text-red-200"
-          >
+          <p role="alert" className="g-error mb-3 rounded-md border border-danger px-4 py-3 text-[15px]">
             Sign-in didn't work. Please try again.
           </p>
         )}
 
+        {/* White, so the colours of the Google logo stay clear. */}
         <a
           href="/oauth2/authorization/google"
-          className="flex h-[58px] items-center justify-center gap-3 rounded-2xl bg-white text-[17px] font-semibold text-zinc-900 transition hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="g-btn g-btn-primary gap-3 bg-white text-bg"
         >
           <GoogleLogo />
           Sign in with Google
         </a>
 
-        <p className="mt-4 text-center text-sm leading-[1.45] text-soft">
+        <p className="mt-4 text-center text-sm text-soft">
           We only use your Google email to keep your workouts on your account.
         </p>
         <a
           href="/privacy"
-          className="mx-auto mt-1 flex h-11 w-fit items-center px-4 text-sm text-soft underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"
+          className="mx-auto mt-1 flex h-11 w-fit items-center px-4 text-sm text-soft underline underline-offset-2"
         >
           Privacy
         </a>

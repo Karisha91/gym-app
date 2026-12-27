@@ -5,6 +5,8 @@ type NumberPickerProps<T extends number> = {
   options: T[]
   value: T
   unit?: string
+  // Two by two with large numbers, for a page that asks only this.
+  large?: boolean
   // The full label of one button for screen readers, for example "3 days per week".
   optionLabel: (option: T) => string
   onChange: (next: T) => void
@@ -15,11 +17,12 @@ export function NumberPicker<T extends number>({
   options,
   value,
   unit,
+  large = false,
   optionLabel,
   onChange,
 }: NumberPickerProps<T>) {
   return (
-    <div role="group" aria-label={label} className="g-numbers">
+    <div role="group" aria-label={label} className={large ? 'g-numbers g-numbers-large' : 'g-numbers'}>
       {options.map((option) => (
         <button
           key={option}

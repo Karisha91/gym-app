@@ -78,6 +78,10 @@
   background: var(--color-danger);
   color: var(--color-danger-ink);
 }
+/* Only text, for the second choice under a primary button. */
+.g-btn-quiet {
+  width: 100%;
+}
 /* Dark with light text. Fading the colour would make the label hard to read. */
 .g-btn:disabled {
   background: var(--color-border);
@@ -337,6 +341,7 @@
   font-weight: 750;
   font-stretch: 116%;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .g-section {
@@ -440,6 +445,26 @@
   color: var(--color-soft);
   font-size: 13px;
   line-height: 16px;
+}
+/* Two by two, with large numbers. */
+.g-numbers-large {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+  gap: --spacing(3);
+
+  .g-number {
+    gap: --spacing(1);
+    min-height: 136px;
+    border-radius: var(--radius-lg);
+  }
+  .g-num {
+    font-size: 56px;
+    line-height: 60px;
+  }
+  .g-number-unit {
+    font-size: 15px;
+    line-height: 20px;
+  }
 }
 
 .g-chip {

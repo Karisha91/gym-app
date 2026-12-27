@@ -15,13 +15,14 @@ export function Barbell({ animate }: { animate: boolean }) {
   }
 
   return (
-    // On a short screen the height limit makes the barbell smaller, and
-    // xMinYMid keeps the bar attached to the left edge.
+    // The rest of the sign-in page, with its error message, needs 29.5rem. The barbell gets what
+    // is left, between 6rem and 44% of the screen. Only the screen decides, so it has the same
+    // size on both pages. xMinYMid keeps the bar attached to the left edge.
     <svg
       aria-hidden="true"
       viewBox="0 0 390 400"
       preserveAspectRatio="xMinYMid"
-      className="fade-bar-end pointer-events-none block max-h-[48svh] w-full shrink-0"
+      className="fade-bar-end pointer-events-none block max-h-[clamp(6rem,100svh-29.5rem,44svh)] w-full shrink-0"
     >
       <BarbellDefs id={id} />
 
