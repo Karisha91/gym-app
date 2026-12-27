@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ApiRequestError, updateProfile } from '../api/client'
+import { ApiRequestError, generateWorkout, updateProfile } from '../api/client'
+import { LATEST_WORKOUT_KEY } from '../api/queryKeys'
+import type { Profile } from '../api/types'
 import { BackButton } from '../components/BackButton'
 import { SetupBarbell } from '../components/SetupBarbell'
 import { SignOutButton } from '../components/SignOutButton'
 import { DaysStep, EquipmentStep, GoalStep, LengthStep } from '../onboarding/SetupSteps'
 import { SetupSummary } from '../onboarding/SetupSummary'
 import type { SetupAnswers } from '../onboarding/SetupSummary'
+import { LoadingPlanPage } from './LoadingPlanPage'
 
 const SUMMARY = 5
 
@@ -18,6 +21,17 @@ const HEADINGS = [
   { title: 'What can you use?', text: 'Pick everything you have. None is fine too.' },
   { title: 'Your plan is loaded.', text: 'Check it over, then save it.' },
 ]
+
+// Long enough for all plates to slide onto the bar.
+const MIN_LOADING_MS = 1300
+
+async function loadFirstWorkout() {
+  const [workout] = await Promise.all([
+    generateWorkout(),
+    new Promise((resolve) => setTimeout(resolve, MIN_LOADING_MS)),
+  ])
+  return workout
+}
 
 export function OnboardingPage() {
   const [answers, setAnswers] = useState<SetupAnswers>({
@@ -32,10 +46,17 @@ export function OnboardingPage() {
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
 
   const queryClient = useQueryClient()
+  const firstWorkout = useMutation({
+    mutationFn: loadFirstWorkout,
+    onSuccess: (workout, savedProfile: Profile) => {
+      queryClient.setQueryData(LATEST_WORKOUT_KEY, workout)
+      // App sees that there is a profile now and shows the workout page.
+      queryClient.setQueryData(['profile'], savedProfile)
+    },
+  })
   const save = useMutation({
     mutationFn: updateProfile,
-    // App sees that there is a profile now and shows the workout page.
-    onSuccess: (savedProfile) => queryClient.setQueryData(['profile'], savedProfile),
+    onSuccess: (savedProfile) => firstWorkout.mutate(savedProfile),
   })
 
   // When the step changes, start at the top and move focus to the new heading,
@@ -48,6 +69,16 @@ export function OnboardingPage() {
     window.scrollTo(0, 0)
     headingRef.current?.focus({ preventScroll: true })
   }, [step])
+
+  const savedProfile = save.data
+  if (savedProfile) {
+    return (
+      <LoadingPlanPage
+        errorMessage={firstWorkout.error?.message ?? null}
+        onRetry={() => firstWorkout.mutate(savedProfile)}
+      />
+    )
+  }
 
   const isSummary = step === SUMMARY
   const needsGoal = step === 1 && answers.goal === null

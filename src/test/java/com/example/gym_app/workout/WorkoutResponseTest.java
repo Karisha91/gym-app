@@ -7,6 +7,7 @@ import com.example.gym_app.profile.Goal;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +29,15 @@ class WorkoutResponseTest {
         assertFalse(response.slots().get(0).skipped());
         assertEquals("Goblet Squat", response.slots().get(0).exercise().name());
         assertTrue(response.slots().get(1).skipped());
+    }
+
+    @Test
+    void nextWorkoutIsPossibleSixHoursAfterThisOne() {
+        Workout workout = new Workout(1L, Goal.MUSCLE, 60);
+
+        WorkoutResponse response = WorkoutResponse.from(workout, List.of(), Map.of());
+
+        assertEquals(workout.getCreatedAt().plus(Duration.ofHours(6)), response.nextWorkoutAt());
     }
 
     @Test

@@ -3,8 +3,14 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '../App'
-import { ApiRequestError, getLatestWorkout, getProfile, updateProfile } from '../api/client'
-import type { Profile } from '../api/types'
+import {
+  ApiRequestError,
+  generateWorkout,
+  getLatestWorkout,
+  getProfile,
+  updateProfile,
+} from '../api/client'
+import type { Profile, Workout } from '../api/types'
 import { AuthContext } from '../auth/AuthContext'
 
 // Keep the real ApiRequestError, replace only the calls to the server.
@@ -13,6 +19,7 @@ vi.mock('../api/client', async (importActual) => ({
   getProfile: vi.fn(),
   updateProfile: vi.fn(),
   getLatestWorkout: vi.fn(),
+  generateWorkout: vi.fn(),
 }))
 
 const signOut = vi.fn()
@@ -65,10 +72,24 @@ const expectedProfile: Profile = {
   equipment: ['DUMBBELL'],
 }
 
+const firstWorkout: Workout = {
+  id: 1,
+  createdAt: new Date().toISOString(),
+  nextWorkoutAt: new Date().toISOString(),
+  slots: [],
+}
+
+// The loading screen stays for at least 1.3 seconds, longer than waitFor waits by default.
+async function expectWorkoutPage() {
+  await waitFor(() => expect(button('Profile')).toBeInTheDocument(), { timeout: 3000 })
+  expect(screen.queryByText(/No workout yet/)).toBeNull()
+}
+
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(getProfile).mockResolvedValue(null)
-  vi.mocked(getLatestWorkout).mockResolvedValue(null)
+  vi.mocked(getLatestWorkout).mockResolvedValue(firstWorkout)
+  vi.mocked(generateWorkout).mockResolvedValue(firstWorkout)
   window.scrollTo = vi.fn() // jsdom has no scrolling
 })
 
@@ -146,9 +167,12 @@ describe('OnboardingPage', () => {
     await user.click(button('Save my plan'))
     expect(button('Saving…')).toBeDisabled()
     await user.click(button('Saving…'))
+    expect(generateWorkout).not.toHaveBeenCalled()
     finishSave()
 
-    await waitFor(() => expect(button('Profile')).toBeInTheDocument())
+    await screen.findByRole('heading', { name: 'Loading your plan' })
+    await expectWorkoutPage()
+    expect(generateWorkout).toHaveBeenCalledTimes(1)
     expect(updateProfile).toHaveBeenCalledTimes(1)
     // Exactly this, so BODYWEIGHT is not sent.
     expect(vi.mocked(updateProfile).mock.calls[0][0]).toEqual(expectedProfile)
@@ -172,7 +196,40 @@ describe('OnboardingPage', () => {
 
     await user.click(button('Save my plan'))
 
-    await waitFor(() => expect(button('Profile')).toBeInTheDocument())
+    await expectWorkoutPage()
     expect(vi.mocked(updateProfile).mock.calls[1][0]).toEqual(expectedProfile)
+  })
+
+  it('asks only for the workout again when loading it fails', async () => {
+    vi.mocked(updateProfile).mockImplementation(async (profile) => profile)
+    vi.mocked(generateWorkout).mockRejectedValueOnce(new Error('No signal'))
+    const user = await openSetup()
+    await goToSummary(user)
+
+    await user.click(button('Save my plan'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No signal')
+    expect(heading('Your plan is saved.')).toBeInTheDocument()
+
+    await user.click(button('Try again'))
+
+    expect(heading('Loading your plan')).toBeInTheDocument()
+    await expectWorkoutPage()
+    expect(generateWorkout).toHaveBeenCalledTimes(2)
+    expect(updateProfile).toHaveBeenCalledTimes(1)
+  })
+
+  it('animates the loading screen only without "reduce motion"', async () => {
+    vi.mocked(updateProfile).mockImplementation(async (profile) => profile)
+    const user = await openSetup()
+    await goToSummary(user)
+    await user.click(button('Save my plan'))
+    await screen.findByRole('heading', { name: 'Loading your plan' })
+
+    // The motion-safe classes do nothing when "reduce motion" is on.
+    const animated = document.querySelectorAll('[class*="animate-"]')
+    expect(animated.length).toBeGreaterThan(0)
+    for (const element of animated) {
+      expect(element.getAttribute('class')).not.toMatch(/(^|\s)animate-/)
+    }
   })
 })

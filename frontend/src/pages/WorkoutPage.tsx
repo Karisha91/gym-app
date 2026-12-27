@@ -1,13 +1,14 @@
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { generateWorkout, getLatestWorkout } from '../api/client'
+import { LATEST_WORKOUT_KEY } from '../api/queryKeys'
+import type { Workout } from '../api/types'
 import { ExerciseCard } from '../components/ExerciseCard'
 import { SignOutButton } from '../components/SignOutButton'
 import { SkippedSlotCard } from '../components/SkippedSlotCard'
 import { useRestTimer } from '../hooks/useRestTimer'
 
 const REST_SECONDS = 90
-
-const LATEST_WORKOUT_KEY = ['workout', 'latest']
 
 type WorkoutPageProps = {
   onEditProfile: () => void
@@ -27,15 +28,38 @@ function formatWorkoutDate(createdAt: string) {
   })
 }
 
+function isToday(date: Date) {
+  return date.toDateString() === new Date().toDateString()
+}
+
+// "18:40" or "tomorrow at 01:15". The wait is at most 6 hours, so never later than tomorrow.
+function formatNextWorkoutTime(nextWorkoutAt: string) {
+  // Round up to a full minute, so the button really works at the time we show.
+  const minute = 60_000
+  const next = new Date(Math.ceil(new Date(nextWorkoutAt).getTime() / minute) * minute)
+  const time = next.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  return isToday(next) ? time : `tomorrow at ${time}`
+}
+
 export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
   const queryClient = useQueryClient()
   const restTimer = useRestTimer()
 
   const latest = useQuery({ queryKey: LATEST_WORKOUT_KEY, queryFn: getLatestWorkout })
 
+  // True when the last tap on "Generate workout" gave back the workout we already had.
+  const [gotSameWorkout, setGotSameWorkout] = useState(false)
+
   const generate = useMutation({
     mutationFn: generateWorkout,
-    onSuccess: (newWorkout) => queryClient.setQueryData(LATEST_WORKOUT_KEY, newWorkout),
+    onMutate: () => setGotSameWorkout(false),
+    onSuccess: (newWorkout) => {
+      const current = queryClient.getQueryData<Workout | null>(LATEST_WORKOUT_KEY)
+      queryClient.setQueryData(LATEST_WORKOUT_KEY, newWorkout)
+
+      if (current?.id === newWorkout.id) setGotSameWorkout(true)
+      else window.scrollTo(0, 0)
+    },
   })
 
   const workout = latest.data ?? null
@@ -43,11 +67,16 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
   const filledCount = slots.filter((slot) => slot.exercise).length
   const exerciseLabel = filledCount === 1 ? 'exercise' : 'exercises'
 
+  let dayLabel = 'Your plan'
+  if (workout) {
+    dayLabel = isToday(new Date(workout.createdAt)) ? 'Today' : formatWorkoutDate(workout.createdAt)
+  }
+
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 pb-48 pt-10">
+    <main className="mx-auto min-h-dvh max-w-md px-4 pb-64 pt-10">
       <header className="mb-8">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-sm font-medium uppercase tracking-widest text-accent">Today</p>
+          <p className="text-sm font-medium uppercase tracking-widest text-accent">{dayLabel}</p>
           <div className="flex gap-2">
             <button
               type="button"
@@ -61,9 +90,7 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
         </div>
         <h1 className="mt-3 text-3xl font-bold tracking-tight">Full-body workout</h1>
         <p className="mt-2 text-muted">
-          {workout
-            ? `${filledCount} ${exerciseLabel} · ${formatWorkoutDate(workout.createdAt)}`
-            : 'Built from your profile'}
+          {workout ? `${filledCount} ${exerciseLabel}` : 'Built from your profile'}
         </p>
       </header>
 
@@ -144,6 +171,15 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
             </div>
           )}
 
+          <div role="status">
+            {gotSameWorkout && workout && (
+              <p className="mb-3 text-center text-sm text-soft">
+                This is still your current workout. <br />
+                You can get a new one from{' '}
+                {formatNextWorkoutTime(workout.nextWorkoutAt)}.
+              </p>
+            )}
+          </div>
           {generate.error && (
             <p className="mb-3 text-center text-sm text-danger">{generate.error.message}</p>
           )}

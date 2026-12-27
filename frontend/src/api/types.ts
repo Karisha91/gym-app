@@ -30,6 +30,8 @@ export type WorkoutSlot = {
 export type Workout = {
   id: number
   createdAt: string
+  // From this time on, "Generate workout" makes a new workout.
+  nextWorkoutAt: string
   slots: WorkoutSlot[]
 }
 

@@ -8,7 +8,12 @@ import { WorkoutPage } from './pages/WorkoutPage'
 type View = 'workout' | 'profile'
 
 function App() {
-  const profile = useQuery({ queryKey: ['profile'], queryFn: getProfile })
+  const profile = useQuery({
+    queryKey: ['profile'],
+    queryFn: getProfile,
+    // During setup, coming back to the app must not end the loading screen early.
+    refetchOnWindowFocus: (query) => query.state.data !== null,
+  })
   const [view, setView] = useState<View>('workout')
 
   if (profile.isPending) {

@@ -7,6 +7,8 @@ import java.util.Map;
 public record WorkoutResponse(
         Long id,
         Instant createdAt,
+        // From this time on, "Generate workout" makes a new workout.
+        Instant nextWorkoutAt,
         List<WorkoutSlotResponse> slots
 ) {
 
@@ -22,6 +24,8 @@ public record WorkoutResponse(
                 ))
                 .toList();
 
-        return new WorkoutResponse(workout.getId(), workout.getCreatedAt(), slots);
+        Instant nextWorkoutAt = workout.getCreatedAt().plus(WorkoutRules.REUSE_WINDOW);
+
+        return new WorkoutResponse(workout.getId(), workout.getCreatedAt(), nextWorkoutAt, slots);
     }
 }

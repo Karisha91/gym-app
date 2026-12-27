@@ -168,6 +168,29 @@ describe('ExerciseCard set logging', () => {
     expect(logSets).toHaveBeenLastCalledWith(7, 42, [])
   })
 
+  it('sends all ticked sets again with "Try again" after a failed save', async () => {
+    const user = userEvent.setup()
+    vi.mocked(logSets)
+      .mockRejectedValueOnce(new Error('No signal'))
+      .mockRejectedValueOnce(new Error('No signal'))
+    renderCard()
+
+    await user.click(tickButton(1))
+    await screen.findByText(/No signal/)
+    await user.click(tickButton(2))
+    await waitFor(() => expect(logSets).toHaveBeenCalledTimes(2))
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    await waitFor(() => expect(logSets).toHaveBeenCalledTimes(3))
+    expect(logSets).toHaveBeenLastCalledWith(7, 42, [
+      { weightKg: 20, reps: 12 },
+      { weightKg: 20, reps: 12 },
+    ])
+    await waitFor(() => expect(screen.queryByText(/No signal/)).toBeNull())
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+    expect(tickButton(1)).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('does not tick a weighted set at 0 kg and asks for a weight first', async () => {
     const user = userEvent.setup()
     const { onSetCompleted } = renderCard({ targetWeightKg: null })
