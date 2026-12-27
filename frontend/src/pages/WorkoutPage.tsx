@@ -85,13 +85,15 @@ export function WorkoutPage({ onEditProfile }: WorkoutPageProps) {
         </div>
       )}
 
-      {latest.error && (
+      {/* undefined: nothing was ever loaded. null: we know there is no workout yet.
+          If a later refresh fails, keep showing what we have. */}
+      {latest.data === undefined && latest.error && (
         <p className="g-card g-error py-5 text-center" role="alert">
           {latest.error.message}
         </p>
       )}
 
-      {!workout && !latest.isPending && !latest.error && !generate.isPending && (
+      {latest.data === null && !generate.isPending && (
         <p className="g-card py-5 text-center text-soft">
           No workout yet. Tap “New workout” to get one that fits your profile.
         </p>

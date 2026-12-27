@@ -57,8 +57,13 @@ const time = (hours: number, minutes: number) =>
 
 function openPage(latest: Workout | null) {
   vi.mocked(getLatestWorkout).mockResolvedValue(latest)
+  renderPage()
+}
+
+function renderPage() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <AuthContext.Provider
         value={{
           email: 'test@example.com',
@@ -117,6 +122,48 @@ describe('WorkoutPage label', () => {
 
     expect(await screen.findByText(/No workout yet/)).toBeInTheDocument()
     expect(screen.getByText('Your plan')).toBeInTheDocument()
+  })
+})
+
+describe('When loading the workout fails', () => {
+  const ERROR = "The server isn't responding."
+
+  async function failBackgroundRefresh() {
+    vi.mocked(getLatestWorkout).mockRejectedValue(new Error(ERROR))
+    await act(async () => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
+    await waitFor(() => expect(getLatestWorkout).toHaveBeenCalledTimes(2))
+    await act(async () => {}) // let the page show the result
+  }
+
+  it('shows the error when no workout has been loaded', async () => {
+    vi.mocked(getLatestWorkout).mockRejectedValue(new Error(ERROR))
+    renderPage()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(ERROR)
+    expect(screen.queryByText(/No workout yet/)).toBeNull()
+  })
+
+  it('shows only the workout when a background refresh fails', async () => {
+    openPage(workoutFrom(1, NOW, [slot(1, 'Squat')]))
+    await screen.findByRole('heading', { name: 'Squat' })
+
+    await failBackgroundRefresh()
+
+    expect(screen.queryByText(ERROR)).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Squat' })).toBeInTheDocument()
+  })
+
+  it('keeps "No workout yet" when a background refresh fails', async () => {
+    openPage(null)
+    await screen.findByText(/No workout yet/)
+
+    await failBackgroundRefresh()
+
+    expect(screen.queryByText(ERROR)).toBeNull()
+    expect(screen.getByText(/No workout yet/)).toBeInTheDocument()
   })
 })
 
