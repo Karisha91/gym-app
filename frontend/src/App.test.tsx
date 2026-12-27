@@ -102,6 +102,24 @@ describe('Opening the profile and going back', () => {
   )
 })
 
+describe('Opening Privacy from the profile', () => {
+  it('opens at the top, and Back returns to the Account section', async () => {
+    await openWorkout()
+    await userEvent.click(button('Profile'))
+    window.scrollTo(0, 500)
+
+    await userEvent.click(button('Privacy'))
+    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument()
+    expect(window.scrollY).toBe(0)
+
+    window.scrollTo(0, 800)
+    await userEvent.click(button('Back'))
+
+    expect(screen.getByRole('heading', { name: 'Account' })).toBeInTheDocument()
+    expect(window.scrollY).toBe(500)
+  })
+})
+
 describe('Sign out on the profile', () => {
   it('shows the error between the buttons when signing out fails', async () => {
     vi.mocked(logout).mockRejectedValue(new Error("Can't reach the server."))

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiRequestError, updateProfile } from '../api/client'
 import type { Goal, Profile, SelectableEquipment, SessionMinutes } from '../api/types'
@@ -30,6 +30,18 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
   )
 
   const [showPrivacy, setShowPrivacy] = useState(false)
+
+  // The privacy page opens at its top. Going back returns to where it was opened, so the
+  // Account section is on the screen again. App does the same for the workout.
+  const profileScrollY = useRef(0)
+  useLayoutEffect(() => {
+    if (!showPrivacy) window.scrollTo(0, profileScrollY.current)
+  }, [showPrivacy])
+
+  function openPrivacy() {
+    profileScrollY.current = window.scrollY
+    setShowPrivacy(true)
+  }
 
   const { email, signOut, isSigningOut, signOutError } = useAuth()
   const queryClient = useQueryClient()
@@ -135,7 +147,7 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
           <Button onClick={signOut} disabled={isSigningOut}>
             {isSigningOut ? 'Signing out…' : 'Sign out'}
           </Button>
-          <Button onClick={() => setShowPrivacy(true)}>Privacy</Button>
+          <Button onClick={openPrivacy}>Privacy</Button>
         </div>
         {/* In the normal page flow, so it moves "Delete my account" down and never covers it. */}
         {signOutError && (
