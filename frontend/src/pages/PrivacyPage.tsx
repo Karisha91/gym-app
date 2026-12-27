@@ -2,9 +2,19 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { BackButton } from '../components/BackButton'
 
-// Ivan fills these in before the app goes live.
-const CONTACT_EMAIL = '[CONTACT EMAIL]'
-const LAST_UPDATED = '[DATE]'
+const CONTACT_EMAIL = 'firstrep.help@gmail.com'
+const LAST_UPDATED = '27 December 2026'
+
+function ContactLink() {
+  return (
+    <a
+      href={`mailto:${CONTACT_EMAIL}`}
+      className="text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      {CONTACT_EMAIL}
+    </a>
+  )
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -81,12 +91,12 @@ export function PrivacyPage({ onBack }: { onBack: () => void }) {
         </p>
         <p>
           You can also ask us by email, for example if you didn't finish the setup and can't open
-          your profile. Write to {CONTACT_EMAIL} from the email address you sign in with.
+          your profile. Write to <ContactLink /> from the email address you sign in with.
         </p>
       </Section>
 
       <Section title="Contact">
-        <p>Questions about your data? Write to {CONTACT_EMAIL}.</p>
+        <p>Questions about your data? Write to <ContactLink />.</p>
       </Section>
     </main>
   )

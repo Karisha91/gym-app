@@ -36,6 +36,14 @@ describe('Root', () => {
     expect(getMe).not.toHaveBeenCalled()
   })
 
+  it('opens an email from every contact address on the privacy page', () => {
+    openAddress('/privacy')
+
+    const links = screen.getAllByRole('link', { name: 'firstrep.help@gmail.com' })
+    expect(links).toHaveLength(2)
+    links.forEach((link) => expect(link).toHaveAttribute('href', 'mailto:firstrep.help@gmail.com'))
+  })
+
   it('links to the privacy page from the welcome and sign-in pages', async () => {
     openAddress('/')
 
