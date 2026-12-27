@@ -2,6 +2,7 @@ package com.example.gym_app.workout;
 
 import com.example.gym_app.exercise.Exercise;
 import com.example.gym_app.exercise.ExerciseRepository;
+import com.example.gym_app.exercise.MovementPattern;
 import com.example.gym_app.profile.Goal;
 import com.example.gym_app.user.User;
 import com.example.gym_app.user.UserRepository;
@@ -31,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class LogSetsTest {
 
     private static final String EMAIL = "log-sets-test@example.com";
+    private static final String OTHER_EMAIL = "log-sets-other@example.com";
 
     @Autowired
     private MockMvc mockMvc;
@@ -105,9 +107,60 @@ class LogSetsTest {
                         .value("Reps can be at most 100"));
     }
 
+    // The most important rule: nobody can write to another user's workout.
+    @Test
+    void anotherUsersWorkoutAnswers404AndStaysUnchanged() throws Exception {
+        userRepository.save(new User(OTHER_EMAIL));
+        setLogRepository.save(new SetLog(slot, 1, 20, 12));
+
+        logSetsAs(OTHER_EMAIL, workout, slot, """
+                {"sets": [{"weightKg": 99, "reps": 1}]}
+                """).andExpect(status().isNotFound());
+
+        assertOnlySavedSetIs(20, 12);
+    }
+
+    @Test
+    void ownWorkoutWithAnotherUsersExerciseAnswers404() throws Exception {
+        User other = userRepository.save(new User(OTHER_EMAIL));
+        Workout otherWorkout = workoutRepository.save(new Workout(other.getId(), Goal.MUSCLE, 45));
+        setLogRepository.save(new SetLog(slot, 1, 20, 12));
+
+        logSetsAs(OTHER_EMAIL, otherWorkout, slot, """
+                {"sets": [{"weightKg": 99, "reps": 1}]}
+                """).andExpect(status().isNotFound());
+
+        assertOnlySavedSetIs(20, 12);
+    }
+
+    @Test
+    void rejectsSetsForASkippedExercise() throws Exception {
+        // No exercise fitted the user's equipment, so the slot is empty.
+        WorkoutExercise skipped = workoutExerciseRepository.save(new WorkoutExercise(
+                workout, 2, MovementPattern.PULL, null, 3, 8, 12, null, null));
+
+        logSetsAs(EMAIL, workout, skipped, """
+                {"sets": [{"weightKg": 20, "reps": 12}]}
+                """).andExpect(status().isBadRequest());
+
+        assertEquals(0, savedSets().size());
+    }
+
+    private void assertOnlySavedSetIs(double weightKg, int reps) {
+        List<SetLog> sets = savedSets();
+        assertEquals(1, sets.size());
+        assertEquals(weightKg, sets.get(0).getWeightKg());
+        assertEquals(reps, sets.get(0).getReps());
+    }
+
     private ResultActions logSets(String json) throws Exception {
+        return logSetsAs(EMAIL, workout, slot, json);
+    }
+
+    private ResultActions logSetsAs(String email, Workout workout, WorkoutExercise slot, String json)
+            throws Exception {
         return mockMvc.perform(put("/api/workouts/{workoutId}/slots/{slotId}/sets", workout.getId(), slot.getId())
-                .with(oidcLogin().idToken(token -> token.claim("email", EMAIL)))
+                .with(oidcLogin().idToken(token -> token.claim("email", email)))
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
