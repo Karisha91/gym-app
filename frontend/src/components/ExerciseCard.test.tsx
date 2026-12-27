@@ -79,9 +79,23 @@ describe('ExerciseCard set logging', () => {
     await user.click(tickButton(2))
     await user.click(increaseWeightButton(0))
 
-    expect(weightGroups()[0]).toHaveTextContent('22.5')
-    expect(weightGroups()[1]).not.toHaveTextContent('22.5')
-    expect(weightGroups()[2]).toHaveTextContent('22.5')
+    // Set 2 is done, so it is one line, and only sets 1 and 3 still have steppers.
+    expect(screen.getByText('20 kg × 12')).toBeInTheDocument()
+    expect(weightGroups()).toHaveLength(2)
+    for (const group of weightGroups()) expect(group).toHaveTextContent('22.5')
+  })
+
+  it('shows a done set as one line, and the steppers again after un-ticking it', async () => {
+    const user = userEvent.setup()
+    renderCard()
+
+    await user.click(tickButton(1))
+    expect(screen.getByText('20 kg × 12')).toBeInTheDocument()
+    expect(weightGroups()).toHaveLength(2)
+
+    await user.click(tickButton(1))
+    expect(screen.queryByText('20 kg × 12')).toBeNull()
+    expect(weightGroups()).toHaveLength(3)
   })
 
   it('saves only the done sets when a set is ticked', async () => {
@@ -240,14 +254,13 @@ describe('ExerciseCard set logging', () => {
     expect(tickButton(1)).toHaveAttribute('aria-pressed', 'true')
     expect(tickButton(2)).toHaveAttribute('aria-pressed', 'false')
 
+    expect(screen.getByText('25 kg × 10')).toBeInTheDocument()
+
+    // The steppers left are for sets 2 and 3. They start with the last logged weight.
+    expect(weightGroups()).toHaveLength(2)
     expect(weightGroups()[0]).toHaveTextContent('25')
-    expect(repsGroups()[0]).toHaveTextContent('10')
+    expect(repsGroups()[0]).toHaveTextContent('12')
 
-   
-    expect(weightGroups()[1]).toHaveTextContent('25')
-    expect(repsGroups()[1]).toHaveTextContent('12')
-
-   
     expect(onSetCompleted).not.toHaveBeenCalled()
   })
 

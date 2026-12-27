@@ -2,18 +2,18 @@
 // `id` is a prefix that is unique per barbell. Gradient ids are global on the page,
 // so two barbells with the same ids could pick up each other's gradients.
 
-export type PlateColor = 'green' | 'mid' | 'deep' | 'coal'
+export type PlateColor = 'lime' | 'mid' | 'deep' | 'coal'
 
 // Every metal and plate color is a vertical gradient with a bright band near the top,
 // which makes a flat rectangle look round.
 const SHADE_OFFSETS = [0, 0.12, 0.34, 0.5, 0.78, 1]
 
 const SHADES: Record<PlateColor | 'steel', string[]> = {
-  steel: ['#4b545f', '#8f99a5', '#eef2f6', '#aab3be', '#5d6772', '#343c45'],
-  green: ['#0f7a57', '#25b886', '#5eeab8', '#34d399', '#1a9a70', '#0a5a40'],
-  mid: ['#0c5f44', '#1a946a', '#41cd99', '#26ad7e', '#147a57', '#08432f'],
-  deep: ['#0a4a35', '#127455', '#2aa67c', '#1a8662', '#0e5b42', '#063325'],
-  coal: ['#1a2027', '#2c343d', '#535e6a', '#3a434d', '#20272e', '#101419'],
+  steel: ['#50504b', '#96978d', '#f4f5ef', '#bdbeb4', '#65655e', '#383835'],
+  lime: ['#6f8210', '#a5c01a', '#e2f777', '#c5e320', '#8fa517', '#55650c'],
+  mid: ['#56650d', '#849a17', '#c3dc45', '#a3bd1c', '#6c7d12', '#3d4809'],
+  deep: ['#3d4809', '#647512', '#9db32e', '#7f9418', '#4e5a0e', '#2a3206'],
+  coal: ['#1d1d1b', '#30302d', '#5a5a54', '#3e3e3a', '#242422', '#131312'],
 }
 
 export function BarbellDefs({ id }: { id: string }) {
@@ -41,16 +41,11 @@ export function BarbellDefs({ id }: { id: string }) {
       <pattern id={`${id}-knurl`} width="5" height="5" patternUnits="userSpaceOnUse">
         <path
           d="M0 0L5 5M5 0L0 5"
-          stroke="#0b0d10"
+          stroke="#0a0a09"
           strokeOpacity="0.38"
           strokeWidth="0.9"
         />
       </pattern>
-
-      <radialGradient id={`${id}-glow`}>
-        <stop offset="0" stopColor="#34d399" stopOpacity="0.2" />
-        <stop offset="1" stopColor="#34d399" stopOpacity="0" />
-      </radialGradient>
     </defs>
   )
 }

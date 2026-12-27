@@ -4,7 +4,7 @@ import { BarbellDefs, Plate, Steel } from './BarbellParts'
 import type { PlateColor } from './BarbellParts'
 
 const PLATES: { color: PlateColor; x: number; width: number; height: number }[] = [
-  { color: 'green', x: 133, width: 40, height: 148 },
+  { color: 'lime', x: 133, width: 40, height: 148 },
   { color: 'mid', x: 175, width: 35, height: 126 },
   { color: 'deep', x: 212, width: 30, height: 104 },
   { color: 'coal', x: 244, width: 26, height: 82 },
@@ -49,7 +49,6 @@ export function SetupBarbell({ loadedPlates, clampOn, label }: SetupBarbellProps
       className="fade-bar-end pointer-events-none block w-full"
     >
       <BarbellDefs id={id} />
-      <ellipse cx="195" cy="80" rx="185" ry="80" fill={`url(#${id}-glow)`} />
 
       {/* Grip, sleeve and the collar between them */}
       <Steel id={id} x={0} y={75} width={120} height={10} />

@@ -1,0 +1,284 @@
+/* Styles shared by the design's components. Colours and radii come from the theme in index.css. */
+
+/* The lifted surface: a card is a little lighter at its lower edge. */
+.g-card {
+  position: relative;
+  padding: --spacing(5) --spacing(4) --spacing(3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--color-surface), var(--color-surface-raised));
+}
+
+.g-title {
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  font-stretch: 106%;
+  letter-spacing: -0.01em;
+}
+
+/* Numbers: wide, and every digit equally wide, so they don't jump when they change. */
+.g-num {
+  font-weight: 650;
+  font-stretch: 108%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.g-error {
+  color: var(--color-danger);
+}
+
+/* Every button shrinks a little while it is pressed. */
+.g-btn,
+.g-tick,
+.g-howto,
+.g-stepper button {
+  &:active:not(:disabled) {
+    scale: 0.98;
+  }
+}
+
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 --spacing(5);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.g-btn-secondary {
+  border: 1px solid var(--color-control);
+  background: var(--color-surface-raised);
+}
+
+.g-tag {
+  padding: 3px --spacing(3);
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  color: var(--color-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.g-position {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.g-stat {
+  min-width: 0;
+  padding: --spacing(3) --spacing(4) --spacing(4);
+  border: 1px solid var(--color-bg);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+.g-stat-label {
+  font-size: 14px;
+  line-height: 28px;
+  color: var(--color-soft);
+}
+.g-stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-height: 34px;
+  margin-top: --spacing(1);
+}
+.g-stat-value {
+  font-size: 32px;
+  line-height: 34px;
+}
+.g-stat-unit {
+  color: var(--color-soft);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.g-stat-phrase {
+  align-self: center;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.g-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: --spacing(1);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+  }
+  button:disabled {
+    opacity: 0.45;
+  }
+}
+.g-stepper-value {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 21px;
+}
+.g-stepper-unit {
+  color: var(--color-soft);
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.g-set {
+  padding: --spacing(3) 0;
+  border-top: 1px solid var(--color-border);
+}
+.g-set-head {
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+}
+.g-set-name {
+  flex: 1;
+  color: var(--color-soft);
+  font-weight: 500;
+}
+.g-set-result {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* The weight gets more room than the reps: 102.5 is longer than 12. */
+.g-set-inputs {
+  display: grid;
+  gap: --spacing(2);
+  margin-top: --spacing(2);
+
+  @media (width >= 360px) {
+    &:has(> :nth-child(2)) {
+      grid-template-columns: 1.25fr 1fr;
+    }
+  }
+}
+.g-set-hint {
+  margin-top: --spacing(2);
+  color: var(--color-accent);
+  font-size: 14px;
+  text-align: center;
+}
+.g-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-control);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}
+
+.g-card-head {
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+}
+.g-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: --spacing(2);
+  margin-top: --spacing(3);
+}
+.g-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: --spacing(2);
+  margin-top: --spacing(4);
+}
+.g-why {
+  margin-top: --spacing(4);
+}
+.g-why,
+.g-instructions {
+  color: var(--color-soft);
+  font-size: 15px;
+  line-height: 22px;
+}
+.g-instructions {
+  padding-bottom: --spacing(4);
+}
+.g-howto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  margin: --spacing(2) 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font-weight: 600;
+
+  &[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+}
+/* In the empty strip under the last set, so the page doesn't move while a set is saved. */
+.g-saving {
+  position: absolute;
+  inset: auto 0 2px;
+  color: var(--color-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.g-save-error {
+  display: grid;
+  justify-items: center;
+  gap: --spacing(2);
+  padding-bottom: --spacing(3);
+  font-size: 14px;
+  text-align: center;
+}
+
+.g-skipped {
+  display: flex;
+  gap: --spacing(3);
+  padding: --spacing(4);
+  border: 1px dashed var(--color-control);
+  border-radius: var(--radius-lg);
+  color: var(--color-soft);
+
+  .g-position {
+    background: var(--color-surface-raised);
+    color: var(--color-soft);
+  }
+  .g-title {
+    font-size: 17px;
+    line-height: 32px;
+  }
+  p {
+    font-size: 15px;
+    line-height: 22px;
+  }
+}

@@ -24,7 +24,6 @@ export function Barbell({ animate }: { animate: boolean }) {
       className="fade-bar-end pointer-events-none block max-h-[48svh] w-full shrink-0"
     >
       <BarbellDefs id={id} />
-      <ellipse cx="180" cy="200" rx="195" ry="198" fill={`url(#${id}-glow)`} />
 
       {/* Grip, sleeve and the collar between them */}
       <Steel id={id} x={0} y={192.5} width={84} height={15} />
@@ -35,7 +34,7 @@ export function Barbell({ animate }: { animate: boolean }) {
       <Steel id={id} x={87} y={182} width={13} height={36} rx={2} rim />
 
       <g {...slideIn(0.1)}>
-        <Plate id={id} color="green" x={102} centerY={200} width={52} height={328} />
+        <Plate id={id} color="lime" x={102} centerY={200} width={52} height={328} />
       </g>
       <g {...slideIn(0.28)}>
         <Plate id={id} color="deep" x={156} centerY={200} width={44} height={264} />
