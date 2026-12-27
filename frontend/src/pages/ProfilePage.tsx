@@ -2,8 +2,14 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiRequestError, updateProfile } from '../api/client'
 import type { Goal, Profile, SelectableEquipment, SessionMinutes } from '../api/types'
+import { useAuth } from '../auth/AuthContext'
+import { BackButton } from '../components/BackButton'
+import { Button } from '../components/Button'
+import { Chip } from '../components/Chip'
 import { DeleteAccount } from '../components/DeleteAccount'
-import { SignOutButton } from '../components/SignOutButton'
+import { NumberPicker } from '../components/NumberPicker'
+import { OptionCard } from '../components/OptionCard'
+import { SectionHeader } from '../components/SectionHeader'
 import { DAYS, EQUIPMENT, GOALS, SESSION_MINUTES, formatWeeklyTime } from '../profile/options'
 import { PrivacyPage } from './PrivacyPage'
 
@@ -25,6 +31,7 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
 
   const [showPrivacy, setShowPrivacy] = useState(false)
 
+  const { email, signOut, isSigningOut, signOutError } = useAuth()
   const queryClient = useQueryClient()
 
   const save = useMutation({
@@ -62,155 +69,96 @@ export function ProfilePage({ initialProfile, onSaved, onCancel }: ProfilePagePr
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 pb-40 pt-10">
-      <header className="mb-8">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="mb-4 flex h-11 items-center rounded-2xl border border-border bg-surface px-4 text-sm font-semibold transition active:scale-95"
-        >
-          ← Back
-        </button>
-        <p className="text-sm font-medium uppercase tracking-widest text-accent">Profile</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">Your plan</h1>
-        <p className="mt-2 text-muted">Changes apply to your next new workout.</p>
-      </header>
+    <main className="mx-auto min-h-dvh max-w-md px-4 pb-40 pt-5">
+      <BackButton label="Back" onClick={onCancel} />
+      <h1 className="g-page-title mt-5">Your plan</h1>
+      <p className="mt-2 text-soft">Changes apply to your next new workout.</p>
 
-      <section>
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-muted">Goal</h2>
-        <div className="flex flex-col gap-3">
-          {GOALS.map((option) => {
-            const selected = goal === option.value
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setGoal(option.value)}
-                aria-pressed={selected}
-                className={`rounded-3xl border-2 p-5 text-left transition active:scale-[0.98] ${
-                  selected ? 'border-accent bg-accent/10' : 'border-border bg-surface'
-                }`}
-              >
-                <p className="text-lg font-semibold">{option.title}</p>
-                <p className="mt-1 text-sm text-muted">{option.description}</p>
-              </button>
-            )
-          })}
+      <section className="mt-6 grid gap-3">
+        <SectionHeader title="Goal" />
+        {GOALS.map((option) => (
+          <OptionCard
+            key={option.value}
+            selected={goal === option.value}
+            title={option.title}
+            description={option.description}
+            detail={option.reps}
+            onClick={() => setGoal(option.value)}
+          />
+        ))}
+      </section>
+
+      <section className="mt-6 grid gap-3">
+        <SectionHeader title="Days per week" />
+        <NumberPicker
+          label="Days per week"
+          options={DAYS}
+          value={daysPerWeek}
+          optionLabel={(days) => `${days} days per week`}
+          onChange={setDaysPerWeek}
+        />
+      </section>
+
+      <section className="mt-6 grid gap-3">
+        <SectionHeader
+          title="Session length"
+          description={formatWeeklyTime(daysPerWeek, sessionMinutes)}
+        />
+        <NumberPicker
+          label="Session length"
+          options={SESSION_MINUTES}
+          value={sessionMinutes}
+          unit="min"
+          optionLabel={(minutes) => `${minutes} minutes`}
+          onChange={setSessionMinutes}
+        />
+      </section>
+
+      <section className="mt-6 grid gap-3">
+        <SectionHeader title="Equipment" description="Bodyweight is always included." />
+        <div className="flex flex-wrap gap-2">
+          {EQUIPMENT.map((option) => (
+            <Chip
+              key={option.value}
+              selected={equipment.includes(option.value)}
+              onClick={() => toggleEquipment(option.value)}
+            >
+              {option.title}
+            </Chip>
+          ))}
         </div>
       </section>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-muted">
-          Days per week
-        </h2>
-        <div className="grid grid-cols-4 gap-3">
-          {DAYS.map((days) => {
-            const selected = daysPerWeek === days
-            return (
-              <button
-                key={days}
-                type="button"
-                onClick={() => setDaysPerWeek(days)}
-                aria-pressed={selected}
-                aria-label={`${days} days per week`}
-                className={`rounded-2xl border-2 py-4 text-2xl font-bold tabular-nums transition active:scale-[0.95] ${
-                  selected ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-surface'
-                }`}
-              >
-                {days}
-              </button>
-            )
-          })}
+      <section className="mt-6 grid gap-3">
+        <SectionHeader title="Account" description={email} />
+        <div className="grid grid-cols-2 gap-2">
+          <Button onClick={signOut} disabled={isSigningOut}>
+            {isSigningOut ? 'Signing out…' : 'Sign out'}
+          </Button>
+          <Button onClick={() => setShowPrivacy(true)}>Privacy</Button>
         </div>
+        {/* In the normal page flow, so it moves "Delete my account" down and never covers it. */}
+        {signOutError && (
+          <p role="alert" className="g-error text-sm">
+            {signOutError}
+          </p>
+        )}
+        <DeleteAccount />
       </section>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-muted">
-          Session length
-        </h2>
-        <div className="grid grid-cols-5 gap-2">
-          {SESSION_MINUTES.map((minutes) => {
-            const selected = sessionMinutes === minutes
-            return (
-              <button
-                key={minutes}
-                type="button"
-                onClick={() => setSessionMinutes(minutes)}
-                aria-pressed={selected}
-                aria-label={`${minutes} minutes`}
-                className={`flex flex-col items-center rounded-2xl border-2 py-3 transition active:scale-[0.95] ${
-                  selected ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-surface'
-                }`}
-              >
-                <span className="text-xl font-bold tabular-nums">{minutes}</span>
-                <span className="text-xs text-muted">min</span>
-              </button>
-            )
-          })}
-        </div>
-        <p className="mt-3 text-center text-sm text-muted">
-          {formatWeeklyTime(daysPerWeek, sessionMinutes)}
-        </p>
-      </section>
-
-      <section className="mt-8">
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-muted">Equipment</h2>
-        <div className="grid grid-cols-2 gap-3">
-          {EQUIPMENT.map((option) => {
-            const selected = equipment.includes(option.value)
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => toggleEquipment(option.value)}
-                aria-pressed={selected}
-                className={`rounded-2xl border-2 px-4 py-4 text-left font-semibold transition active:scale-[0.97] ${
-                  selected ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-surface'
-                }`}
-              >
-                {option.title}
-              </button>
-            )
-          })}
-          <div className="col-span-2 rounded-2xl border-2 border-dashed border-border px-4 py-3 text-sm text-muted">
-            Bodyweight · always included
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-8">
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-muted">Account</h2>
-        <div className="flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={() => setShowPrivacy(true)}
-            className="h-11 w-full rounded-2xl border border-border bg-surface text-sm font-semibold transition active:scale-[0.98]"
-          >
-            Privacy
-          </button>
-          <SignOutButton errorAlign="left" />
-          <DeleteAccount />
-        </div>
-      </section>
-
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/80 backdrop-blur">
-        <div className="mx-auto max-w-md px-4 pb-6 pt-4">
+      <div className="fixed inset-x-0 bottom-0 bg-bg">
+        <div className="mx-auto max-w-md px-4 pb-4 pt-3">
           {save.error && (
-            <div className="mb-3 text-center text-sm text-danger" role="alert">
+            <div className="g-error mb-3 text-center text-sm" role="alert">
               <p>{save.error.message}</p>
               {fieldErrors.map((message) => (
                 <p key={message}>{message}</p>
               ))}
             </div>
           )}
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={save.isPending}
-            className="block w-full rounded-2xl bg-accent py-4 text-lg font-semibold text-accent-ink shadow-lg shadow-accent/20 transition active:scale-[0.98] disabled:opacity-60"
-          >
+          <Button variant="primary" onClick={handleSave} disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save changes'}
-          </button>
+          </Button>
         </div>
       </div>
     </main>

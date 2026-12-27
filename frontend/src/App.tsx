@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getProfile } from './api/client'
 import { OnboardingPage } from './pages/OnboardingPage'
@@ -15,6 +15,19 @@ function App() {
     refetchOnWindowFocus: (query) => query.state.data !== null,
   })
   const [view, setView] = useState<View>('workout')
+
+  // Both pages share the browser's one scroll position. So remember where the workout was,
+  // open the profile at its top, and go back to the same place afterwards.
+  // A layout effect runs before the browser paints, so the page doesn't jump in sight.
+  const workoutScrollY = useRef(0)
+  useLayoutEffect(() => {
+    window.scrollTo(0, view === 'profile' ? 0 : workoutScrollY.current)
+  }, [view])
+
+  function openProfile() {
+    workoutScrollY.current = window.scrollY
+    setView('profile')
+  }
 
   if (profile.isPending) {
     return (
@@ -42,7 +55,7 @@ function App() {
       {/* The workout stays mounted while the profile is open, only hidden.
           That keeps ticked sets, edited weights and the rest timer alive. */}
       <div hidden={view !== 'workout'}>
-        <WorkoutPage onEditProfile={() => setView('profile')} />
+        <WorkoutPage onEditProfile={openProfile} />
       </div>
 
       {view === 'profile' && (

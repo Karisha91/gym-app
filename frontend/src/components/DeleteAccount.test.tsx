@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { deleteAccount, getMe } from '../api/client'
@@ -46,7 +46,8 @@ describe('Delete my account', () => {
     const user = await openProfile()
 
     await user.click(button('Delete my account'))
-    expect(screen.getByText('test@example.com')).toBeInTheDocument()
+    const question = screen.getByRole('group', { name: 'Delete your account?' })
+    expect(within(question).getByText('test@example.com')).toBeInTheDocument()
     expect(button('Cancel')).toHaveFocus()
 
     await user.click(button('Cancel'))

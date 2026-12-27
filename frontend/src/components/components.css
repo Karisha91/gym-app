@@ -39,6 +39,10 @@
 .g-row,
 .g-tab,
 .g-nav-action,
+.g-back,
+.g-option,
+.g-number,
+.g-chip,
 .g-stepper button {
   &:active:not(:disabled) {
     scale: 0.98;
@@ -55,9 +59,43 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.g-btn-secondary {
+.g-btn-primary {
+  width: 100%;
+  min-height: 56px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 18px;
+}
+.g-btn-secondary,
+.g-btn-danger-text {
   border: 1px solid var(--color-control);
   background: var(--color-surface-raised);
+}
+.g-btn-danger-text {
+  color: var(--color-danger);
+}
+.g-btn-danger {
+  background: var(--color-danger);
+  color: var(--color-danger-ink);
+}
+/* Dark with light text. Fading the colour would make the label hard to read. */
+.g-btn:disabled {
+  background: var(--color-border);
+  color: var(--color-soft);
+}
+
+.g-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+
+  &:disabled {
+    color: var(--color-muted);
+  }
 }
 
 .g-tag {
@@ -302,8 +340,8 @@
 }
 
 .g-section {
-  display: flex;
-  align-items: center;
+  display: grid;
+  align-content: center;
   min-height: 44px;
 
   h2 {
@@ -311,6 +349,134 @@
     line-height: 24px;
     font-weight: 600;
     font-stretch: 106%;
+  }
+  p {
+    color: var(--color-soft);
+    font-size: 14px;
+    line-height: 20px;
+    /* A long email address breaks instead of making the page wider. */
+    overflow-wrap: anywhere;
+  }
+}
+
+/* One choice out of a few, with a short explanation. */
+.g-option {
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+  width: 100%;
+  padding: --spacing(4) --spacing(5);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--color-surface), var(--color-surface-raised));
+  text-align: start;
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+
+    .g-option-mark {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+  }
+}
+.g-option-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.g-option-desc,
+.g-option-detail {
+  color: var(--color-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.g-option-detail {
+  white-space: nowrap;
+}
+.g-option-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--color-control);
+  border-radius: var(--radius-pill);
+}
+
+.g-numbers {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: --spacing(2);
+}
+.g-number {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 64px;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+
+  .g-num {
+    font-size: 22px;
+    line-height: 26px;
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+
+    .g-number-unit {
+      color: var(--color-accent-ink-soft);
+    }
+  }
+}
+.g-number-unit {
+  color: var(--color-soft);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.g-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(2);
+  min-height: 44px;
+  padding: 0 --spacing(4);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-soft);
+  font-weight: 500;
+  white-space: nowrap;
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-weight: 600;
+  }
+}
+
+/* The question before the account is deleted. */
+.g-confirm {
+  padding: --spacing(5);
+  border-color: var(--color-danger);
+
+  p {
+    margin-top: --spacing(2);
+    font-size: 15px;
+    line-height: 22px;
+  }
+  /* Cancel gets focus and scrolls into view. This is the same as the space under the profile
+     page (pb-40), so it stops where "Delete my account" was, above the save bar. */
+  .g-btn {
+    scroll-margin-bottom: --spacing(40);
   }
 }
 

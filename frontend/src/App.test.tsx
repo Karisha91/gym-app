@@ -1,0 +1,117 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { getLatestWorkout, getMe, getProfile, logSets, logout, updateProfile } from './api/client'
+import type { Profile, WorkoutSlot } from './api/types'
+import App from './App'
+import { AuthGate } from './auth/AuthGate'
+
+vi.mock('./api/client', async (importActual) => ({
+  ...(await importActual<typeof import('./api/client')>()),
+  getLatestWorkout: vi.fn(),
+  getMe: vi.fn(),
+  getProfile: vi.fn(),
+  logSets: vi.fn(),
+  logout: vi.fn(),
+  updateProfile: vi.fn(),
+}))
+
+const profile: Profile = {
+  goal: 'MUSCLE',
+  experienceLevel: 'BEGINNER',
+  daysPerWeek: 3,
+  sessionMinutes: 45,
+  equipment: ['DUMBBELL'],
+}
+
+function slot(id: number, name: string): WorkoutSlot {
+  return {
+    id,
+    pattern: 'PUSH',
+    skipped: false,
+    exercise: {
+      id,
+      name,
+      muscleGroup: 'CHEST',
+      movementPattern: 'PUSH',
+      equipment: 'DUMBBELL',
+      compound: true,
+      instructions: 'Push.',
+    },
+    sets: 2,
+    minReps: 8,
+    maxReps: 12,
+    targetWeightKg: 20,
+    why: null,
+    loggedSets: [],
+  }
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name })
+
+async function openWorkout() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AuthGate>
+        <App />
+      </AuthGate>
+    </QueryClientProvider>,
+  )
+  await screen.findByRole('heading', { name: 'Squat' })
+}
+
+beforeEach(() => {
+  // jsdom has no layout, so keep the scroll position by hand.
+  vi.stubGlobal('scrollY', 0)
+  vi.stubGlobal('scrollTo', (_x: number, y: number) => vi.stubGlobal('scrollY', y))
+
+  vi.mocked(getMe).mockResolvedValue({ email: 'test@example.com' })
+  vi.mocked(getProfile).mockResolvedValue(profile)
+  vi.mocked(updateProfile).mockResolvedValue(profile)
+  vi.mocked(logSets).mockResolvedValue(undefined)
+  vi.mocked(getLatestWorkout).mockResolvedValue({
+    id: 1,
+    createdAt: new Date().toISOString(),
+    nextWorkoutAt: new Date().toISOString(),
+    slots: [slot(1, 'Squat'), slot(2, 'Bench')],
+  })
+})
+
+describe('Opening the profile and going back', () => {
+  it.each(['Back', 'Save changes'])(
+    'opens at the top, and "%s" returns to the same place in the workout',
+    async (goBack) => {
+      await openWorkout()
+      await userEvent.click(button(/Bench/))
+      await userEvent.click(button('Mark set 1 done'))
+      window.scrollTo(0, 900)
+
+      await userEvent.click(button('Profile'))
+      expect(screen.getByRole('heading', { name: 'Your plan' })).toBeInTheDocument()
+      expect(window.scrollY).toBe(0)
+
+      window.scrollTo(0, 300)
+      await userEvent.click(button(goBack))
+
+      expect(await screen.findByRole('heading', { name: 'Bench' })).toBeInTheDocument()
+      expect(window.scrollY).toBe(900)
+      expect(screen.getByText('20 kg × 12')).toBeInTheDocument()
+      expect(button('Skip')).toBeInTheDocument()
+    },
+  )
+})
+
+describe('Sign out on the profile', () => {
+  it('shows the error between the buttons when signing out fails', async () => {
+    vi.mocked(logout).mockRejectedValue(new Error("Can't reach the server."))
+    await openWorkout()
+    await userEvent.click(button('Profile'))
+
+    await userEvent.click(button('Sign out'))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach the server.")
+    expect(button('Sign out')).toBeEnabled()
+    expect(button('Delete my account')).toBeInTheDocument()
+  })
+})
